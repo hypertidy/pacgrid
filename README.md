@@ -25,7 +25,8 @@ same way. It holds no data and reads none; GDAL puts pixels onto a grid.
 | `lonlat_basin` | longitude and latitude, 125 E to 240 E (`+lon_wrap=180`) | interchange with lon/lat products such as OISST and ocean models |
 | `laea_basin` | `PACGRID:LAEA_BASIN`, Lambert azimuthal equal-area at 5 S, 180 | basin-wide maps and areas |
 | `laea_<region>` | `PACGRID:LAEA_<region>`, centred on each EEZ | areas per country or territory |
-| `omerc_<region>` | `PACGRID:OMERC_<region>`, along each island chain | shape and distance within Fiji, Tonga and the Gilbert, Phoenix and Line Islands |
+| `omerc_<region>` | `PACGRID:OMERC_<region>`, along each island chain | shape and distance within Tonga and the Gilbert, Phoenix and Line Islands |
+| `stere_fji` | `PACGRID:STERE_FJI`, oblique stereographic centred on Fiji | shape and distance within Fiji |
 
 ## R
 
@@ -130,22 +131,26 @@ an LAEA grid every pixel has the same area.
 
 ### Shape and distance
 
-For maps and distances within an island group, a conformal projection along
-the group keeps scale closest to true. Largest point-scale departure from 1
-at the group's islands (Natural Earth 10 m islands; `tools/scale_error.py`
-computes the same over the EEZ boundary):
+For maps and distances within an island group, a conformal projection
+centred on the group keeps scale closest to true: an oblique Mercator along
+an elongated chain, a stereographic where the islands spread about equally in
+every direction (Fiji). Largest point-scale departure from 1 at the group's
+islands (Natural Earth 10 m islands; `tools/scale_error.py` computes the same
+over the EEZ boundary):
 
-| Island group | EPSG:3832 | Own LAEA | Oblique Mercator |
-|---|---:|---:|---:|
-| Fiji | 7.6% | 0.10% | 0.29% |
-| Kiribati, Gilbert Islands | 0.1% | 0.07% | 0.12% |
-| Kiribati, Phoenix Islands | 0.3% | 0.01% | 0.01% |
-| Kiribati, Line Islands | 2.0% | 0.19% | 0.03% |
-| Tonga | 8.1% | 0.07% | 0.03% |
+| Island group | EPSG:3832 | Own LAEA | Own conformal | Conformal projection |
+|---|---:|---:|---:|---|
+| Fiji | 7.6% | 0.10% | 0.14% | `PACGRID:STERE_FJI` |
+| Kiribati, Gilbert Islands | 0.1% | 0.07% | 0.12% | `PACGRID:OMERC_KIR_GIL` |
+| Kiribati, Phoenix Islands | 0.3% | 0.01% | 0.01% | `PACGRID:OMERC_KIR_PHX` |
+| Kiribati, Line Islands | 2.0% | 0.19% | 0.03% | `PACGRID:OMERC_KIR_LIN` |
+| Tonga | 8.1% | 0.07% | 0.03% | `PACGRID:OMERC_TON` |
 
-The oblique Mercator pays off along long chains (Tonga, the Line Islands).
-Fiji's islands are spread about equally in every direction, so there the
-LAEA centred on the group is as good a choice for shape as for area.
+The LAEA column is the larger of its two scales: an equal-area projection
+stretches one way as much as it shrinks the other, so shapes change slightly.
+The conformal projections have a single scale at each point and keep angles
+exact. The oblique Mercator pays off most along long chains (Tonga, the Line
+Islands).
 
 ## The 180 meridian
 

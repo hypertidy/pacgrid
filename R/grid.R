@@ -10,8 +10,10 @@
 #' * `laea_basin`: Lambert azimuthal equal-area centred at 5 S, 180.
 #' * `laea_<region>`: equal-area per country or territory, centred on its
 #'   EEZ, extent covering the EEZ.
-#' * `omerc_<region>`: oblique Mercator along an island group's axis (Fiji,
-#'   Tonga, and the Gilbert, Phoenix and Line groups of Kiribati).
+#' * `omerc_<region>`: oblique Mercator along an island chain's axis (Tonga,
+#'   and the Gilbert, Phoenix and Line groups of Kiribati).
+#' * `stere_fji`: oblique stereographic centred on Fiji, whose islands
+#'   spread about equally in every direction.
 #'
 #' @param name grid name, see `pac_grids()`.
 #' @param res resolution in CRS units, length 1 or 2; the default is the

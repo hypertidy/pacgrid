@@ -117,15 +117,15 @@
    "kind": "area"
   },
   {
-   "name": "omerc_fji",
-   "crs": "PACGRID:OMERC_FJI",
-   "crs_file": "crs/PACGRID_OMERC_FJI.json",
-   "crs_proj": "+proj=omerc +lat_0=-17.7 +lonc=179.5 +alpha=-45 +gamma=-45 +k_0=0.9972 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "name": "stere_fji",
+   "crs": "PACGRID:STERE_FJI",
+   "crs_file": "crs/PACGRID_STERE_FJI.json",
+   "crs_proj": "+proj=sterea +lat_0=-17.7 +lon_0=179.5 +k=0.9986 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
    "extent": [
     -710000,
     -830000,
     450000,
-    870000
+    880000
    ],
    "resolution": [
     1000,

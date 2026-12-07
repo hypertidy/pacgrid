@@ -64,7 +64,7 @@ cmp -s <(gdalinfo -checksum laea_name.tif | grep Checksum) \
 pass "PACGRID:LAEA_BASIN by name and by file, whole across 180 ($v_w | $v_e)"
 
 # 3. COGs in code-less projections keep the definition
-for code in LAEA_FJI OMERC_TON OMERC_KIR_GIL OMERC_KIR_LIN; do
+for code in LAEA_FJI STERE_FJI OMERC_TON OMERC_KIR_GIL OMERC_KIR_LIN; do
   gdalwarp -q -overwrite -of COG -t_srs "PACGRID:$code" -tr 10000 10000 \
     -te -300000 -300000 300000 300000 lon.tif "$code.tif"
   want=$(projinfo -q -o PROJ "PACGRID:$code" | sed 's/ +type=crs//')

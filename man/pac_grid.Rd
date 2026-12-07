@@ -40,8 +40,10 @@ dep-tools 96 km tiling (see \code{\link[=pac_tiles]{pac_tiles()}}).
 \item \code{laea_basin}: Lambert azimuthal equal-area centred at 5 S, 180.
 \item \verb{laea_<region>}: equal-area per country or territory, centred on its
 EEZ, extent covering the EEZ.
-\item \verb{omerc_<region>}: oblique Mercator along an island group's axis (Fiji,
-Tonga, and the Gilbert, Phoenix and Line groups of Kiribati).
+\item \verb{omerc_<region>}: oblique Mercator along an island chain's axis (Tonga,
+and the Gilbert, Phoenix and Line groups of Kiribati).
+\item \code{stere_fji}: oblique stereographic centred on Fiji, whose islands
+spread about equally in every direction.
 }
 }
 \examples{

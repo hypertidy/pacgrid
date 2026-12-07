@@ -64,8 +64,11 @@ REGIONS = [
     ("WSM", "Samoa", "WSM", "", [8445]),
 ]
 
-# Island groups that get an oblique Mercator, first round.
-OMERC = ["FJI", "TON", "KIR_GIL", "KIR_PHX", "KIR_LIN"]
+# Island groups that get a conformal projection of their own, first round:
+# an oblique Mercator along elongated chains, an oblique stereographic where
+# the islands spread about equally in every direction (Fiji).
+OMERC = ["TON", "KIR_GIL", "KIR_PHX", "KIR_LIN"]
+STERE = ["FJI"]
 
 BASIN = "+proj=laea +lat_0=-5 +lon_0=180 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
 
@@ -82,6 +85,11 @@ def fmt(v, nd):
 def laea(lat0, lon0):
     return (f"+proj=laea +lat_0={fmt(lat0, 1)} +lon_0={fmt(lon180(lon0), 1)} "
             "+x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs")
+
+
+def sterea(lat0, lon0, k0):
+    return (f"+proj=sterea +lat_0={fmt(lat0, 1)} +lon_0={fmt(lon180(lon0), 1)} "
+            f"+k={fmt(k0, 4)} +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs")
 
 
 def omerc(lat0, lonc, alpha, k0):
@@ -155,7 +163,7 @@ def main():
                         kind="area", proj=p_area, region=region))
         shape_code = f"LAEA_{region}"
 
-        if region in OMERC:
+        if region in OMERC or region in STERE:
             hits = [land[i] for i in tree.query(unary_union(parts))]
             pts = []
             for h in hits:
@@ -168,6 +176,25 @@ def main():
             x, y = loc.transform(pts[:, 0], pts[:, 1])
             P = np.c_[x, y]
             P0 = P - P.mean(axis=0)
+            mlon, mlat = Transformer.from_crs(laea(clat, clon), "EPSG:4326",
+                                              always_xy=True).transform(*P.mean(axis=0))
+            mlon, mlat = round(mlon % 360.0, 1), round(mlat, 1)
+
+        if region in STERE:
+            # centred on the islands' mean position; stereographic scale grows
+            # as k0 (1 + d^2 / (4 R^2)) with distance d from the centre, so
+            # k0 = 1 - d^2 / (8 R^2) balances it over the islands
+            sloc = Transformer.from_crs("EPSG:4326", sterea(mlat, mlon, 1.0), always_xy=True)
+            sx, sy = sloc.transform(pts[:, 0], pts[:, 1])
+            dmax = np.hypot(sx, sy).max()
+            k0 = round(1.0 - dmax ** 2 / (8 * R_MEAN ** 2), 4)
+            shape_code = f"STERE_{region}"
+            crs.append(dict(code=shape_code, name=f"WGS 84 / {name} stereographic",
+                            kind="shape", proj=sterea(mlat, mlon, k0), region=region,
+                            note=f"{len(pts)} islands; islands within {dmax / 1e3:.0f} km "
+                                 "of the centre"))
+
+        if region in OMERC:
             w, v = np.linalg.eigh(np.cov(P0.T))
             major = v[:, 1]
             # azimuth of the central line in (-90, 90], so that gamma = alpha
@@ -176,9 +203,7 @@ def main():
             alpha = ((alpha + 90.0) % 180.0) - 90.0
             alpha = round(alpha * 2) / 2
             # central line through the islands' mean position
-            olon, olat = Transformer.from_crs(laea(clat, clon), "EPSG:4326",
-                                              always_xy=True).transform(*P.mean(axis=0))
-            olon, olat = round(olon % 360.0, 1), round(olat, 1)
+            olon, olat = mlon, mlat
             perp = np.abs(P0 @ np.array([-major[1], major[0]]))
             dmax = perp.max()
             # balance scale error over the islands: k0 = 1 - d^2 / (4 R^2)

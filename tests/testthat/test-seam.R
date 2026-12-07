@@ -21,7 +21,7 @@ test_that("lon/lat basin grid reads both halves (gdalwarp)", {
 
 test_that("projected grids are whole across 180 (gdalwarp)", {
   src <- lon_grid_asc()
-  for (grid in c("laea_basin", "laea_fji", "omerc_fji", "laea_kir", "omerc_kir_gil", "laea_tuv")) {
+  for (grid in c("laea_basin", "laea_fji", "stere_fji", "laea_kir", "omerc_kir_gil", "laea_tuv")) {
     g <- pac_grid(grid, res = 20000)
     dst <- run_warp_cli(src, g)
     info <- system2(gdal_cli("gdalinfo"), c("-stats", shQuote(dst)), stdout = TRUE)

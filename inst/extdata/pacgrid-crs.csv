@@ -3,7 +3,7 @@ LAEA_BASIN,WGS 84 / Pacific basin LAEA,area,BASIN,+proj=laea +lat_0=-5 +lon_0=18
 LAEA_ASM,WGS 84 / American Samoa LAEA,area,ASM,+proj=laea +lat_0=-13.8 +lon_0=-169.1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,186.2,-17.6,194.8,-10,-520000,-420000,420000,420000,
 LAEA_COK,WGS 84 / Cook Islands LAEA,area,COK,+proj=laea +lat_0=-14.9 +lon_0=-161.4 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,191.4,-25.4,205.2,-5.8,-790000,-1160000,720000,1010000,
 LAEA_FJI,WGS 84 / Fiji LAEA,area,FJI,+proj=laea +lat_0=-17.9 +lon_0=177.7 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,172.7,-25.1,183.8,-9.7,-520000,-800000,650000,900000,
-OMERC_FJI,WGS 84 / Fiji oblique Mercator,shape,FJI,+proj=omerc +lat_0=-17.7 +lonc=179.5 +alpha=-45 +gamma=-45 +k_0=0.9972 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,172.7,-25.1,183.8,-9.7,-710000,-830000,450000,870000,46 islands; central line azimuth -45; islands within 677 km of the line
+STERE_FJI,WGS 84 / Fiji stereographic,shape,FJI,+proj=sterea +lat_0=-17.7 +lon_0=179.5 +k=0.9986 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,172.7,-25.1,183.8,-9.7,-710000,-830000,450000,880000,46 islands; islands within 677 km of the centre
 LAEA_FSM,WGS 84 / Federated States of Micronesia LAEA,area,FSM,+proj=laea +lat_0=6.8 +lon_0=150.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,135.3,-1.2,165.7,13.5,-1660000,-880000,1690000,760000,
 LAEA_GUM,WGS 84 / Guam LAEA,area,GUM,+proj=laea +lat_0=12.9 +lon_0=144 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,141.1,10.9,148.1,15.8,-310000,-220000,450000,320000,
 LAEA_KIR,WGS 84 / Kiribati LAEA,area,KIR,+proj=laea +lat_0=-2.9 +lon_0=-168.3 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,167.8,-13.9,213.2,7.9,-2630000,-1240000,2350000,1190000,

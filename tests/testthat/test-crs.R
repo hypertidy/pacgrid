@@ -18,13 +18,17 @@ test_that("pac_crs accepts codes with or without the authority", {
   expect_identical(pac_crs("pacgrid:laea_basin", "proj"), a)
   expect_match(a, "+proj=laea +lat_0=-5 +lon_0=180", fixed = TRUE)
   expect_match(pac_crs("OMERC_TON"), '"Hotine Oblique Mercator (variant B)"', fixed = TRUE)
+  expect_match(pac_crs("STERE_FJI"), '"Oblique Stereographic"', fixed = TRUE)
   expect_error(pac_crs("EPSG:3832"), "unknown PACGRID code")
 })
 
-test_that("island-group oblique Mercators are north-up at their centre", {
+test_that("island-group conformal projections; oblique Mercators north-up", {
   crs <- pac_crs_list()
-  om <- crs[crs$kind == "shape", ]
-  expect_setequal(om$region, c("FJI", "TON", "KIR_GIL", "KIR_PHX", "KIR_LIN"))
+  sh <- crs[crs$kind == "shape", ]
+  expect_setequal(sh$region, c("FJI", "TON", "KIR_GIL", "KIR_PHX", "KIR_LIN"))
+  expect_identical(sh$code[sh$region == "FJI"], "STERE_FJI")
+  om <- sh[startsWith(sh$code, "OMERC_"), ]
+  expect_equal(nrow(om), 4)
   alpha <- as.numeric(sub(".*\\+alpha=([-0-9.]+).*", "\\1", om$proj))
   gamma <- as.numeric(sub(".*\\+gamma=([-0-9.]+).*", "\\1", om$proj))
   expect_true(all(alpha > -90 & alpha <= 90))

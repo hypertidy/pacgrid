@@ -36,7 +36,7 @@ def area_name(row):
     if row["region"] == "BASIN":
         return "Pacific basin, 125 E to 120 W, 35 S to 26 N."
     nm = row["name"].replace("WGS 84 / ", "")
-    for suffix in (" LAEA", " oblique Mercator"):
+    for suffix in (" LAEA", " oblique Mercator", " stereographic"):
         nm = nm.replace(suffix, "")
     return f"{nm}, exclusive economic zone (Marine Regions MRGID {row['mrgid']})."
 

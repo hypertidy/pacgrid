@@ -8,7 +8,8 @@ Description: Named grids for mapping the Pacific without a seam at 180
     degrees: the Digital Earth Pacific EPSG:3832 tiling as a join grid, a
     longitude and latitude basin grid that runs past 180, a basin
     equal-area grid, per-country equal-area grids and per-island-group
-    oblique Mercator grids. Every projection ships as a plain PROJJSON
+    conformal grids (oblique Mercator along island chains, stereographic
+    for compact groups). Every projection ships as a plain PROJJSON
     definition under a 'PACGRID' authority, with rows for a PROJ auxiliary
     database, an OGC TileMatrixSet and a regions table, so the same files
     serve R, Python and web clients. Holds no data and reads none: pixels

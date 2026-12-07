@@ -14,6 +14,11 @@ How the files in `inst/` were made. Run from the package root.
      `gamma = alpha` gives a grid that is north-up at the centre; the scale
      factor on the line balances the scale error over the islands,
      `k0 = 1 - d^2 / (4 R^2)` with `d` the largest island offset from the line.
+   - Island-group stereographic (oblique stereographic, for Fiji, whose
+     islands spread about equally in every direction): centred on the mean
+     position of the islands, rounded to 0.1 degree, with
+     `k0 = 1 - d^2 / (8 R^2)` for `d` the largest island distance from the
+     centre, which balances the scale error over the islands.
    - Grid extents: the EEZ in each projection, snapped outward to 10 km.
 
    Inputs used for 0.0.1: Marine Regions EEZ v12 polygons (including land

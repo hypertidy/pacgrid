@@ -5,7 +5,8 @@
 Prints, per island group, the largest departure of the point scale factor
 from 1 (percent) over the EEZ boundary vertices, for EPSG:3832, the
 group's LAEA (meridional and parallel scale differ there, the larger is
-shown) and its oblique Mercator (conformal, one scale).
+shown) and its own conformal projection (oblique Mercator or stereographic,
+one scale).
 """
 import csv
 import json
@@ -30,10 +31,10 @@ def worst(crs, lon, lat):
     return 100 * k.max()
 
 
-print("| Island group | EPSG:3832 | Own LAEA | Oblique Mercator |")
-print("|---|---:|---:|---:|")
+print("| Island group | EPSG:3832 | Own LAEA | Conformal | Projection |")
+print("|---|---:|---:|---:|---|")
 for r in regions:
-    if not r["crs_shape"].startswith("PACGRID:OMERC"):
+    if r["crs_shape"] == r["crs_area"]:
         continue
     lon, lat = [], []
     for i in r["mrgid"].split(";"):
@@ -44,4 +45,5 @@ for r in regions:
             lat.extend(y)
     lon, lat = np.array(lon), np.array(lat)
     print(f"| {r['name']} | {worst('EPSG:3832', lon, lat):.1f}% | "
-          f"{worst(r['crs_area'], lon, lat):.2f}% | {worst(r['crs_shape'], lon, lat):.2f}% |")
+          f"{worst(r['crs_area'], lon, lat):.2f}% | {worst(r['crs_shape'], lon, lat):.2f}% | "
+          f"{r['crs_shape']} |")
