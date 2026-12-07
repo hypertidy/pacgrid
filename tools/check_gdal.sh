@@ -41,9 +41,9 @@ gdal_translate -q -a_srs EPSG:4326 -ot Float32 lon.asc lon.tif
 val() { gdallocationinfo -valonly -geoloc "$1" "$2" "$3" | head -1; }
 near() { awk -v a="$1" -v b="$2" -v t="$3" 'BEGIN { d = a - b; if (d < 0) d = -d; exit !(d <= t) }'; }
 
-# 1. lon/lat basin grid, 125 to 240 E
+# 1. lon/lat basin grid, 125 E to 275 E
 gdalwarp -q -overwrite -t_srs "+proj=longlat +datum=WGS84 +lon_wrap=180 +type=crs" \
-  -te 125 -35 240 26 -tr 0.5 0.5 -r near lon.tif basin_ll.tif
+  -te 125 -35 275 35 -tr 0.5 0.5 -r near lon.tif basin_ll.tif
 v_w=$(val basin_ll.tif 175.25 -5.25); v_e=$(val basin_ll.tif 185.25 -5.25)
 near "$v_w" 175.5 0.01 || fail "lon_wrap grid west of 180: got $v_w"
 near "$v_e" -174.5 0.01 || fail "lon_wrap grid east of 180: got $v_e"
@@ -85,13 +85,13 @@ if [ "$(printf '%s\n3.10.0\n' "$GV" | sort -V | head -1)" != "3.10.0" ]; then
   TMS=tms_gdal_old.json
 fi
 gdal_translate -q -of COG -co TILING_SCHEME="$TMS" \
-  -co ZOOM_LEVEL=6 laea_name.tif tms.tif
+  -co ZOOM_LEVEL=7 laea_name.tif tms.tif
 read -r ox ps oy <<< "$(gdalinfo -json tms.tif | python3 -I -c "import json,sys; g=json.load(sys.stdin)['geoTransform']; print(g[0], g[1], g[3])")"
-near "$ps" 1024 0.001 || fail "TMS zoom 6 pixel size: got $ps"
-# tile corners at zoom 6 fall on multiples of 256 * 1024 m from -2^23
-awk -v x="$ox" -v y="$oy" 'BEGIN { t = 262144; h = 8388608;
+near "$ps" 1024 0.001 || fail "TMS zoom 7 pixel size: got $ps"
+# tile corners at zoom 7 fall on multiples of 256 * 1024 m from -2^24
+awk -v x="$ox" -v y="$oy" 'BEGIN { t = 262144; h = 16777216;
   rx = (x + h) / t; ry = (h - y) / t; exit !(rx == int(rx) && ry == int(ry)) }' || \
   fail "TMS tile origin not aligned: $ox $oy"
-pass "COG on PacificLAEABasin zoom 6: pixel size $ps m, origin ($ox, $oy) on the tile grid"
+pass "COG on PacificLAEABasin zoom 7: pixel size $ps m, origin ($ox, $oy) on the tile grid"
 
 echo "all GDAL checks passed in $WORK"

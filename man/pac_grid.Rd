@@ -35,8 +35,8 @@ A grid is a CRS, an extent and a resolution. The definitions live in
 \itemize{
 \item \code{dep_3832}: the Digital Earth Pacific join grid, EPSG:3832 with the
 dep-tools 96 km tiling (see \code{\link[=pac_tiles]{pac_tiles()}}).
-\item \code{lonlat_basin}: longitude and latitude from 125 to 240 E (longitudes past
-180, \code{+lon_wrap=180}), 35 S to 26 N.
+\item \code{lonlat_basin}: longitude and latitude from 125 E to 275 E (85 W;
+longitudes past 180, \code{+lon_wrap=180}), 35 S to 35 N.
 \item \code{laea_basin}: Lambert azimuthal equal-area centred at 5 S, 180.
 \item \verb{laea_<region>}: equal-area per country or territory, centred on its
 EEZ, extent covering the EEZ.

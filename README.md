@@ -10,11 +10,11 @@ same way. It holds no data and reads none; GDAL puts pixels onto a grid.
 
 | File | What it is |
 |---|---|
-| `inst/crs/PACGRID_*.json` | 31 projections as PROJJSON, under a `PACGRID` authority |
+| `inst/crs/PACGRID_*.json` | 42 projections as PROJJSON, under a `PACGRID` authority |
 | `inst/proj/pacgrid.sql` | rows for a PROJ auxiliary database, so `PACGRID:` names resolve in PROJ, GDAL and pyproj |
 | `inst/extdata/pacgrid-grids.json` | named grids: CRS, extent, resolution; the DEP tiling |
 | `inst/extdata/pacgrid-crs.csv` | the projections as a table, with PROJ strings |
-| `inst/extdata/pacgrid-regions.csv` | Digital Earth Pacific countries and territories and the Kiribati island groups, keyed to Marine Regions EEZ MRGIDs |
+| `inst/extdata/pacgrid-regions.csv` | Digital Earth Pacific countries and territories, the Kiribati island groups, and the outer Pacific islands (Hawaii, the US remote islands, Norfolk, Easter Island, Clipperton, Galapagos), keyed to Marine Regions EEZ MRGIDs |
 | `inst/tms/PacificLAEABasin.json` | OGC TileMatrixSet 2.0 for web maps of the whole basin |
 
 ## Grids
@@ -22,10 +22,10 @@ same way. It holds no data and reads none; GDAL puts pixels onto a grid.
 | Grid | CRS | Use |
 |---|---|---|
 | `dep_3832` | EPSG:3832, 96 km tiles from (-3,000,000, -4,000,000) | joining and caching Digital Earth Pacific products, which are stored on it |
-| `lonlat_basin` | longitude and latitude, 125 E to 240 E (`+lon_wrap=180`) | interchange with lon/lat products such as OISST and ocean models |
+| `lonlat_basin` | longitude and latitude, 125 E to 275 E (85 W), 35 S to 35 N (`+lon_wrap=180`) | interchange with lon/lat products such as OISST and ocean models |
 | `laea_basin` | `PACGRID:LAEA_BASIN`, Lambert azimuthal equal-area at 5 S, 180 | basin-wide maps and areas |
 | `laea_<region>` | `PACGRID:LAEA_<region>`, centred on each EEZ | areas per country or territory |
-| `omerc_<region>` | `PACGRID:OMERC_<region>`, along each island chain | shape and distance within Tonga and the Gilbert, Phoenix and Line Islands |
+| `omerc_<region>` | `PACGRID:OMERC_<region>`, along each island chain | shape and distance within Tonga, Hawaii and the Gilbert, Phoenix and Line Islands |
 | `stere_fji` | `PACGRID:STERE_FJI`, oblique stereographic centred on Fiji | shape and distance within Fiji |
 
 ## R
@@ -74,8 +74,9 @@ gdalwarp -t_srs PACGRID:LAEA_BASIN ...
 
 Web map clients that need a PROJ string (proj4js, OpenLayers) take the
 `crs_proj` field of each grid. `PacificLAEABasin.json` is a quadtree on the
-basin LAEA: level 0 is one 256 pixel tile of 65,536 m pixels, each level
-halves that, and level 16 is 1 m. GDAL 3.10 and later read it as a COG
+basin LAEA reaching from Palau to the Galapagos and Hawaii: level 0 is one
+256 pixel tile of 131,072 m pixels, each level halves that, and level 17 is
+1 m. GDAL 3.10 and later read it as a COG
 `TILING_SCHEME`; older GDAL wants the `crs` member as a string
 (`tools/check_gdal.sh` shows how).
 
@@ -92,7 +93,8 @@ without changing any data.
 EPSG:3832 is a Mercator projection. That makes it a good tiling for the
 whole region, and areas measured on it are larger than on the ground by
 `pac_mercator_area_scale(lat)`, about `1 / cos(lat)^2`: 1.03 at 10 degrees,
-1.13 at 20, 1.28 at 28 (the southern edge of the DEP tiles). An equal-area
+1.13 at 20, 1.28 at 28 (the southern edge of the DEP tiles), 1.31 at Norfolk
+Island. An equal-area
 projection has a factor of exactly 1 everywhere.
 
 EEZ areas measured on each projection, as a ratio to the geodesic area of the
@@ -100,30 +102,41 @@ same polygons (Marine Regions EEZ v12; `tools/area_error.py`):
 
 | Region | Latitude | Area (km2) | EPSG:3832 | Own LAEA | Basin LAEA |
 |---|---:|---:|---:|---:|---:|
-| American Samoa | -13.8 | 405,862 | 1.062 | 0.9999 | 1.0000 |
-| Cook Islands | -14.9 | 1,969,135 | 1.081 | 0.9999 | 0.9998 |
-| Fiji | -17.9 | 1,302,872 | 1.110 | 0.9998 | 0.9997 |
-| Federated States of Micronesia | 6.8 | 3,012,255 | 1.017 | 0.9999 | 0.9999 |
-| Guam | 12.9 | 208,697 | 1.053 | 0.9999 | 0.9999 |
-| Kiribati | -2.9 | 3,439,745 | 1.009 | 0.9999 | 1.0000 |
-| Marshall Islands | 10.1 | 2,003,768 | 1.036 | 0.9999 | 1.0000 |
-| Northern Mariana Islands | 18.2 | 763,625 | 1.111 | 1.0000 | 0.9998 |
-| New Caledonia | -21.0 | 1,197,729 | 1.150 | 0.9999 | 0.9999 |
-| Niue | -19.5 | 318,197 | 1.126 | 1.0000 | 1.0000 |
-| Nauru | -0.6 | 308,892 | 1.001 | 0.9999 | 1.0004 |
-| Pitcairn Islands | -24.6 | 841,542 | 1.210 | 1.0000 | 1.0002 |
-| Palau | 6.4 | 615,015 | 1.014 | 0.9999 | 1.0004 |
-| Papua New Guinea | -5.6 | 2,861,366 | 1.015 | 0.9999 | 0.9999 |
-| French Polynesia | -18.6 | 4,775,989 | 1.128 | 0.9999 | 1.0001 |
-| Solomon Islands | -10.0 | 1,633,634 | 1.033 | 0.9999 | 0.9997 |
-| Tokelau | -8.6 | 320,853 | 1.023 | 0.9999 | 0.9999 |
-| Tonga | -20.2 | 666,459 | 1.139 | 1.0000 | 1.0001 |
-| Tuvalu | -7.8 | 752,674 | 1.020 | 0.9999 | 0.9999 |
-| Vanuatu | -16.6 | 635,989 | 1.090 | 1.0000 | 1.0000 |
-| Wallis and Futuna | -12.8 | 263,054 | 1.052 | 0.9999 | 0.9999 |
-| Samoa | -13.3 | 133,338 | 1.056 | 0.9999 | 1.0000 |
+| American Samoa | -13.8 | 405,830 | 1.062 | 1.0000 | 1.0000 |
+| Cook Islands | -14.9 | 1,969,553 | 1.081 | 1.0000 | 0.9998 |
+| Fiji | -17.9 | 1,302,114 | 1.109 | 0.9999 | 0.9997 |
+| Federated States of Micronesia | 6.8 | 3,007,718 | 1.017 | 1.0000 | 1.0000 |
+| Guam | 12.9 | 208,234 | 1.053 | 1.0000 | 1.0000 |
+| Kiribati | -2.9 | 3,440,220 | 1.009 | 1.0000 | 1.0000 |
+| Marshall Islands | 10.1 | 2,002,220 | 1.036 | 1.0000 | 0.9999 |
+| Northern Mariana Islands | 18.2 | 763,626 | 1.111 | 1.0000 | 0.9998 |
+| New Caledonia | -21.0 | 1,175,971 | 1.150 | 1.0000 | 0.9999 |
+| Niue | -19.5 | 318,140 | 1.126 | 1.0000 | 1.0000 |
+| Nauru | -0.6 | 309,261 | 1.001 | 1.0000 | 1.0000 |
+| Pitcairn Islands | -24.6 | 842,291 | 1.210 | 1.0000 | 1.0002 |
+| Palau | 6.4 | 616,431 | 1.014 | 1.0000 | 1.0000 |
+| Papua New Guinea | -5.4 | 2,399,617 | 1.016 | 1.0000 | 1.0001 |
+| French Polynesia | -18.6 | 4,766,689 | 1.128 | 1.0000 | 1.0001 |
+| Solomon Islands | -10.0 | 1,602,781 | 1.033 | 0.9999 | 0.9998 |
+| Tokelau | -8.6 | 320,548 | 1.023 | 0.9999 | 1.0001 |
+| Tonga | -20.2 | 666,052 | 1.139 | 1.0000 | 1.0000 |
+| Tuvalu | -7.8 | 753,133 | 1.020 | 1.0000 | 1.0000 |
+| Vanuatu | -16.6 | 625,850 | 1.090 | 1.0000 | 1.0000 |
+| Wallis and Futuna | -12.7 | 250,614 | 1.052 | 1.0000 | 1.0000 |
+| Samoa | -13.3 | 130,480 | 1.056 | 1.0000 | 1.0000 |
+| Hawaii | 23.9 | 2,474,715 | 1.204 | 1.0000 | 1.0000 |
+| Johnston Atoll | 16.7 | 442,443 | 1.091 | 1.0000 | 1.0000 |
+| Palmyra Atoll and Kingman Reef | 6.7 | 353,670 | 1.015 | 1.0000 | 0.9998 |
+| Jarvis Island | -0.9 | 323,186 | 1.001 | 0.9999 | 0.9997 |
+| Howland and Baker Islands | 0.8 | 434,894 | 1.001 | 1.0000 | 1.0000 |
+| Wake Island | 19.5 | 406,970 | 1.126 | 1.0000 | 1.0004 |
+| Norfolk Island | -29.1 | 430,600 | 1.309 | 1.0000 | 1.0002 |
+| Easter Island | -26.8 | 729,763 | 1.256 | 1.0000 | 1.0000 |
+| Clipperton Island | 10.3 | 435,657 | 1.034 | 1.0000 | 1.0000 |
+| Galapagos Islands | -0.1 | 841,438 | 1.002 | 1.0000 | 0.9999 |
 
-The equal-area columns differ from 1 by at most 0.04 percent, and that
+The equal-area columns differ from 1 by at most 0.04 percent, the basin LAEA
+included even at the Galapagos, 90 degrees from its centre; and that
 residue is the straight polygon edges between vertices, not the projection.
 Habitat or land-cover areas summed from pixels behave the same way: on
 EPSG:3832 they need a per-pixel `1 / pac_mercator_area_scale(lat)` weight; on
@@ -145,12 +158,14 @@ over the EEZ boundary):
 | Kiribati, Phoenix Islands | 0.3% | 0.01% | 0.01% | `PACGRID:OMERC_KIR_PHX` |
 | Kiribati, Line Islands | 2.0% | 0.19% | 0.03% | `PACGRID:OMERC_KIR_LIN` |
 | Tonga | 8.1% | 0.07% | 0.03% | `PACGRID:OMERC_TON` |
+| Hawaii | 13.6% | 0.41% | 0.01% | `PACGRID:OMERC_USA_HAW` |
 
 The LAEA column is the larger of its two scales: an equal-area projection
 stretches one way as much as it shrinks the other, so shapes change slightly.
 The conformal projections have a single scale at each point and keep angles
-exact. The oblique Mercator pays off most along long chains (Tonga, the Line
-Islands).
+exact. The oblique Mercator pays off most along long chains: Tonga, the Line
+Islands, and the Hawaiian chain, which runs 2,500 km from Hawaii Island to
+Kure Atoll within 100 km of one line.
 
 ## The 180 meridian
 

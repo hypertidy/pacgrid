@@ -33,41 +33,55 @@ from pyproj import Geod, Transformer
 R_MEAN = 6371008.8
 SNAP = 10000.0
 
-# Digital Earth Pacific countries and territories (dep-tools
-# COUNTRIES_AND_CODES), with Marine Regions EEZ MRGIDs (200 NM zones only).
+# Regions: the Digital Earth Pacific countries and territories (dep-tools
+# COUNTRIES_AND_CODES), the Kiribati island groups, and the outer Pacific
+# islands beyond DEP. Marine Regions EEZ v12 MRGIDs (200 NM zones, and the
+# Wake Island zone, which Marine Regions lists as an overlapping claim).
+# Continental EEZs and Japan are left out.
 REGIONS = [
-    # region, name, iso3, parent, mrgids
-    ("ASM", "American Samoa", "ASM", "", [8444]),
-    ("COK", "Cook Islands", "COK", "", [8446]),
-    ("FJI", "Fiji", "FJI", "", [8325]),
-    ("FSM", "Federated States of Micronesia", "FSM", "", [8316]),
-    ("GUM", "Guam", "GUM", "", [48957]),
-    ("KIR", "Kiribati", "KIR", "", [8488, 8450, 8441]),
-    ("KIR_GIL", "Kiribati, Gilbert Islands", "KIR", "KIR", [8488]),
-    ("KIR_PHX", "Kiribati, Phoenix Islands", "KIR", "KIR", [8450]),
-    ("KIR_LIN", "Kiribati, Line Islands", "KIR", "KIR", [8441]),
-    ("MHL", "Marshall Islands", "MHL", "", [8318]),
-    ("MNP", "Northern Mariana Islands", "MNP", "", [48980]),
-    ("NCL", "New Caledonia", "NCL", "", [8312]),
-    ("NIU", "Niue", "NIU", "", [8447]),
-    ("NRU", "Nauru", "NRU", "", [8317]),
-    ("PCN", "Pitcairn Islands", "PCN", "", [8439]),
-    ("PLW", "Palau", "PLW", "", [8315]),
-    ("PNG", "Papua New Guinea", "PNG", "", [8324]),
-    ("PYF", "French Polynesia", "PYF", "", [8440]),
-    ("SLB", "Solomon Islands", "SLB", "", [8314]),
-    ("TKL", "Tokelau", "TKL", "", [8449]),
-    ("TON", "Tonga", "TON", "", [8448]),
-    ("TUV", "Tuvalu", "TUV", "", [8326]),
-    ("VUT", "Vanuatu", "VUT", "", [8313]),
-    ("WLF", "Wallis and Futuna", "WLF", "", [8454]),
-    ("WSM", "Samoa", "WSM", "", [8445]),
+    # region, name, iso3, parent, dep, mrgids
+    ("ASM", "American Samoa", "ASM", "", True, [8444]),
+    ("COK", "Cook Islands", "COK", "", True, [8446]),
+    ("FJI", "Fiji", "FJI", "", True, [8325]),
+    ("FSM", "Federated States of Micronesia", "FSM", "", True, [8316]),
+    ("GUM", "Guam", "GUM", "", True, [48957]),
+    ("KIR", "Kiribati", "KIR", "", True, [8488, 8450, 8441]),
+    ("KIR_GIL", "Kiribati, Gilbert Islands", "KIR", "KIR", True, [8488]),
+    ("KIR_PHX", "Kiribati, Phoenix Islands", "KIR", "KIR", True, [8450]),
+    ("KIR_LIN", "Kiribati, Line Islands", "KIR", "KIR", True, [8441]),
+    ("MHL", "Marshall Islands", "MHL", "", True, [8318]),
+    ("MNP", "Northern Mariana Islands", "MNP", "", True, [48980]),
+    ("NCL", "New Caledonia", "NCL", "", True, [8312]),
+    ("NIU", "Niue", "NIU", "", True, [8447]),
+    ("NRU", "Nauru", "NRU", "", True, [8317]),
+    ("PCN", "Pitcairn Islands", "PCN", "", True, [8439]),
+    ("PLW", "Palau", "PLW", "", True, [8315]),
+    ("PNG", "Papua New Guinea", "PNG", "", True, [8324]),
+    ("PYF", "French Polynesia", "PYF", "", True, [8440]),
+    ("SLB", "Solomon Islands", "SLB", "", True, [8314]),
+    ("TKL", "Tokelau", "TKL", "", True, [8449]),
+    ("TON", "Tonga", "TON", "", True, [8448]),
+    ("TUV", "Tuvalu", "TUV", "", True, [8326]),
+    ("VUT", "Vanuatu", "VUT", "", True, [8313]),
+    ("WLF", "Wallis and Futuna", "WLF", "", True, [8454]),
+    ("WSM", "Samoa", "WSM", "", True, [8445]),
+    # outer Pacific
+    ("USA_HAW", "Hawaii", "USA", "", False, [8453]),
+    ("UMI_JNS", "Johnston Atoll", "UMI", "", False, [8452]),
+    ("UMI_PLM", "Palmyra Atoll and Kingman Reef", "UMI", "", False, [8443]),
+    ("UMI_JRV", "Jarvis Island", "UMI", "", False, [8442]),
+    ("UMI_HWB", "Howland and Baker Islands", "UMI", "", False, [8451]),
+    ("UMI_WAK", "Wake Island", "UMI", "", False, [8319]),
+    ("NFK", "Norfolk Island", "NFK", "", False, [8310]),
+    ("CHL_EAS", "Easter Island", "CHL", "", False, [21787]),
+    ("CPT", "Clipperton Island", "CPT", "", False, [8401]),
+    ("ECU_GAL", "Galapagos Islands", "ECU", "", False, [8403]),
 ]
 
 # Island groups that get a conformal projection of their own, first round:
 # an oblique Mercator along elongated chains, an oblique stereographic where
 # the islands spread about equally in every direction (Fiji).
-OMERC = ["TON", "KIR_GIL", "KIR_PHX", "KIR_LIN"]
+OMERC = ["TON", "KIR_GIL", "KIR_PHX", "KIR_LIN", "USA_HAW"]
 STERE = ["FJI"]
 
 BASIN = "+proj=laea +lat_0=-5 +lon_0=180 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
@@ -133,7 +147,7 @@ def main():
                     kind="area", proj=BASIN, region="BASIN"))
     basin_parts = []
 
-    for region, name, iso3, parent, ids in REGIONS:
+    for region, name, iso3, parent, dep, ids in REGIONS:
         # EEZ polygons are split at 180 in lon/lat; unite them in the basin
         # LAEA where they are whole, and take the centroid there.
         parts = [eez[i][1] for i in ids]
@@ -164,10 +178,13 @@ def main():
         shape_code = f"LAEA_{region}"
 
         if region in OMERC or region in STERE:
-            hits = [land[i] for i in tree.query(unary_union(parts))]
+            # EEZs exclude land, so fill their holes before looking for islands
+            filled = [shapely.Polygon(q.exterior) for p in parts
+                      for q in getattr(p, "geoms", [p])]
+            hits = [land[i] for i in tree.query(unary_union(filled))]
             pts = []
             for h in hits:
-                for p in parts:
+                for p in filled:
                     if h.intersects(p):
                         q = h.intersection(p).representative_point()
                         pts.append((q.x % 360.0, q.y))
@@ -216,7 +233,7 @@ def main():
                                  f"islands within {dmax / 1e3:.0f} km of the line"))
 
         regions.append(dict(region=region, name=name, iso3=iso3, parent=parent,
-                            sovereign=sov, mrgid=";".join(str(i) for i in ids),
+                            dep=str(dep).upper(), sovereign=sov, mrgid=";".join(str(i) for i in ids),
                             lon=fmt(clon, 1), lat=fmt(clat, 1),
                             west=fmt(west, 1), south=fmt(south, 1),
                             east=fmt(east, 1), north=fmt(north, 1),
@@ -230,7 +247,7 @@ def main():
     for c in crs:
         if c["region"] == "BASIN":
             ext = snapped_bounds(allparts)
-            c.update(west=125, south=-35, east=240, north=26)
+            c.update(west=125, south=-35, east=275, north=35)
         else:
             ids = [int(i) for i in byregion[c["region"]]["mrgid"].split(";")]
             g = unary_union([project(eez[i][1], c["proj"]).buffer(0) for i in ids])

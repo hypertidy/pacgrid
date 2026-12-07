@@ -1,7 +1,7 @@
 {
  "id": "PacificLAEABasin",
  "title": "Pacific basin, Lambert azimuthal equal-area at 5 S, 180",
- "description": "Quadtree tile matrix set on PACGRID:LAEA_BASIN. Level 0 is one 256 pixel tile of 65536 m pixels; each level halves the pixel size.",
+ "description": "Quadtree tile matrix set on PACGRID:LAEA_BASIN. Level 0 is one 256 pixel tile of 131072 m pixels; each level halves the pixel size.",
  "uri": "https://github.com/hypertidy/pacgrid/inst/tms/PacificLAEABasin.json",
  "crs": {
   "wkt": {
@@ -170,12 +170,12 @@
     ]
    },
    "scope": "Area statistics and maps.",
-   "area": "Pacific basin, 125 E to 120 W, 35 S to 26 N.",
+   "area": "Pacific basin, 125 E to 85 W, 35 S to 35 N.",
    "bbox": {
     "south_latitude": -35.0,
     "west_longitude": 125.0,
-    "north_latitude": 26.0,
-    "east_longitude": -120.0
+    "north_latitude": 35.0,
+    "east_longitude": -85.0
    },
    "id": {
     "authority": "PACGRID",
@@ -189,12 +189,12 @@
  ],
  "boundingBox": {
   "lowerLeft": [
-   -8388608.0,
-   -8388608.0
+   -16777216.0,
+   -16777216.0
   ],
   "upperRight": [
-   8388608.0,
-   8388608.0
+   16777216.0,
+   16777216.0
   ],
   "crs": {
    "wkt": {
@@ -363,12 +363,12 @@
      ]
     },
     "scope": "Area statistics and maps.",
-    "area": "Pacific basin, 125 E to 120 W, 35 S to 26 N.",
+    "area": "Pacific basin, 125 E to 85 W, 35 S to 35 N.",
     "bbox": {
      "south_latitude": -35.0,
      "west_longitude": 125.0,
-     "north_latitude": 26.0,
-     "east_longitude": -120.0
+     "north_latitude": 35.0,
+     "east_longitude": -85.0
     },
     "id": {
      "authority": "PACGRID",
@@ -380,12 +380,12 @@
  "tileMatrices": [
   {
    "id": "0",
-   "scaleDenominator": 234057142.85714287,
-   "cellSize": 65536.0,
+   "scaleDenominator": 468114285.71428573,
+   "cellSize": 131072.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -394,12 +394,12 @@
   },
   {
    "id": "1",
-   "scaleDenominator": 117028571.42857143,
-   "cellSize": 32768.0,
+   "scaleDenominator": 234057142.85714287,
+   "cellSize": 65536.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -408,12 +408,12 @@
   },
   {
    "id": "2",
-   "scaleDenominator": 58514285.71428572,
-   "cellSize": 16384.0,
+   "scaleDenominator": 117028571.42857143,
+   "cellSize": 32768.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -422,12 +422,12 @@
   },
   {
    "id": "3",
-   "scaleDenominator": 29257142.85714286,
-   "cellSize": 8192.0,
+   "scaleDenominator": 58514285.71428572,
+   "cellSize": 16384.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -436,12 +436,12 @@
   },
   {
    "id": "4",
-   "scaleDenominator": 14628571.42857143,
-   "cellSize": 4096.0,
+   "scaleDenominator": 29257142.85714286,
+   "cellSize": 8192.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -450,12 +450,12 @@
   },
   {
    "id": "5",
-   "scaleDenominator": 7314285.714285715,
-   "cellSize": 2048.0,
+   "scaleDenominator": 14628571.42857143,
+   "cellSize": 4096.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -464,12 +464,12 @@
   },
   {
    "id": "6",
-   "scaleDenominator": 3657142.8571428573,
-   "cellSize": 1024.0,
+   "scaleDenominator": 7314285.714285715,
+   "cellSize": 2048.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -478,12 +478,12 @@
   },
   {
    "id": "7",
-   "scaleDenominator": 1828571.4285714286,
-   "cellSize": 512.0,
+   "scaleDenominator": 3657142.8571428573,
+   "cellSize": 1024.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -492,12 +492,12 @@
   },
   {
    "id": "8",
-   "scaleDenominator": 914285.7142857143,
-   "cellSize": 256.0,
+   "scaleDenominator": 1828571.4285714286,
+   "cellSize": 512.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -506,12 +506,12 @@
   },
   {
    "id": "9",
-   "scaleDenominator": 457142.85714285716,
-   "cellSize": 128.0,
+   "scaleDenominator": 914285.7142857143,
+   "cellSize": 256.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -520,12 +520,12 @@
   },
   {
    "id": "10",
-   "scaleDenominator": 228571.42857142858,
-   "cellSize": 64.0,
+   "scaleDenominator": 457142.85714285716,
+   "cellSize": 128.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -534,12 +534,12 @@
   },
   {
    "id": "11",
-   "scaleDenominator": 114285.71428571429,
-   "cellSize": 32.0,
+   "scaleDenominator": 228571.42857142858,
+   "cellSize": 64.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -548,12 +548,12 @@
   },
   {
    "id": "12",
-   "scaleDenominator": 57142.857142857145,
-   "cellSize": 16.0,
+   "scaleDenominator": 114285.71428571429,
+   "cellSize": 32.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -562,12 +562,12 @@
   },
   {
    "id": "13",
-   "scaleDenominator": 28571.428571428572,
-   "cellSize": 8.0,
+   "scaleDenominator": 57142.857142857145,
+   "cellSize": 16.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -576,12 +576,12 @@
   },
   {
    "id": "14",
-   "scaleDenominator": 14285.714285714286,
-   "cellSize": 4.0,
+   "scaleDenominator": 28571.428571428572,
+   "cellSize": 8.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -590,12 +590,12 @@
   },
   {
    "id": "15",
-   "scaleDenominator": 7142.857142857143,
-   "cellSize": 2.0,
+   "scaleDenominator": 14285.714285714286,
+   "cellSize": 4.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
@@ -604,17 +604,31 @@
   },
   {
    "id": "16",
-   "scaleDenominator": 3571.4285714285716,
-   "cellSize": 1.0,
+   "scaleDenominator": 7142.857142857143,
+   "cellSize": 2.0,
    "cornerOfOrigin": "topLeft",
    "pointOfOrigin": [
-    -8388608.0,
-    8388608.0
+    -16777216.0,
+    16777216.0
    ],
    "tileWidth": 256,
    "tileHeight": 256,
    "matrixWidth": 65536,
    "matrixHeight": 65536
+  },
+  {
+   "id": "17",
+   "scaleDenominator": 3571.4285714285716,
+   "cellSize": 1.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -16777216.0,
+    16777216.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 131072,
+   "matrixHeight": 131072
   }
  ]
 }

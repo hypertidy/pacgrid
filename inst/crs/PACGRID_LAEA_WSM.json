@@ -119,7 +119,7 @@
       },
       {
         "name": "Longitude of natural origin",
-        "value": -172.7,
+        "value": -172.8,
         "unit": "degree",
         "id": {
           "authority": "EPSG",

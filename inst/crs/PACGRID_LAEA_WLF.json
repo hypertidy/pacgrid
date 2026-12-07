@@ -110,7 +110,7 @@
     "parameters": [
       {
         "name": "Latitude of natural origin",
-        "value": -12.8,
+        "value": -12.7,
         "unit": "degree",
         "id": {
           "authority": "EPSG",
@@ -119,7 +119,7 @@
       },
       {
         "name": "Longitude of natural origin",
-        "value": -176.9,
+        "value": -176.8,
         "unit": "degree",
         "id": {
           "authority": "EPSG",
@@ -167,7 +167,7 @@
   "area": "Wallis and Futuna, exclusive economic zone (Marine Regions MRGID 8454).",
   "bbox": {
     "south_latitude": -16.0,
-    "west_longitude": 179.5,
+    "west_longitude": -179.89999999999998,
     "north_latitude": -9.8,
     "east_longitude": -174.2
   },

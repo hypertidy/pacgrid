@@ -21,13 +21,18 @@ How the files in `inst/` were made. Run from the package root.
      centre, which balances the scale error over the islands.
    - Grid extents: the EEZ in each projection, snapped outward to 10 km.
 
-   Inputs used for 0.0.1: Marine Regions EEZ v12 polygons (including land
-   masses) for the DEP countries, read from the copy Digital Earth Pacific
-   stages at `s3://dep-public-staging/aoi/country_boundary_eez.gpkg` because
-   the Marine Regions services were not reachable from the build machine;
-   island positions from Natural Earth 10 m land and minor islands (public
-   domain). Rerunning against Marine Regions directly should give the same
-   rounded numbers; any change shows up as a diff in the two CSV files.
+   Inputs: the Marine Regions EEZ v12 release file
+   `World_EEZ_v12_20231025.gpkg` (sha256
+   7c838438d4e3992d52383024bc0532472929408b659222938e330d0afd679a23), layer
+   `eez_v12`, regions selected by MRGID and converted to GeoJSON with
+   `ogr2ogr -sql "SELECT MRGID, GEONAME AS GeoName, ISO_TER1 AS ISO_Ter1,
+   SOVEREIGN1 AS Sovereign1, POL_TYPE AS Pol_type, geom FROM eez_v12 WHERE
+   MRGID IN (...)"`. The marineregions.org download needs a form and the
+   build machine could not reach it, so the file came from a byte-identical
+   copy in a public GitHub LFS store (same name and size; checksum as above);
+   a fresh download from Marine Regions should give the same checksum.
+   Island positions: Natural Earth 10 m land and minor islands (public
+   domain).
 
 2. `build_crs.py` (pyproj, PROJ `projinfo`) writes the PROJJSON files in
    `inst/crs/`, the auxiliary database rows `inst/proj/pacgrid.sql`,

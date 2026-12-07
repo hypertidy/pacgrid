@@ -34,7 +34,7 @@ def lon180(lon):
 
 def area_name(row):
     if row["region"] == "BASIN":
-        return "Pacific basin, 125 E to 120 W, 35 S to 26 N."
+        return "Pacific basin, 125 E to 85 W, 35 S to 35 N."
     nm = row["name"].replace("WGS 84 / ", "")
     for suffix in (" LAEA", " oblique Mercator", " stereographic"):
         nm = nm.replace(suffix, "")
@@ -161,7 +161,7 @@ def main():
     lonlat = {
         "name": "lonlat_basin",
         "crs": "+proj=longlat +datum=WGS84 +lon_wrap=180 +no_defs +type=crs",
-        "extent": [125, -35, 240, 26],
+        "extent": [125, -35, 275, 35],
         "resolution": [0.05, 0.05],
         "region": "BASIN",
         "kind": "interchange",
@@ -180,12 +180,13 @@ def main():
     with open(os.path.join(PROJ_DIR, "pacgrid.sql"), "w") as fh:
         fh.write(sqltext)
 
-    # OGC TileMatrixSet 2.0 on the basin LAEA: a square of side 2^24 m
-    # centred on (5 S, 180), 256 pixel tiles, level z pixel size 2^(16 - z) m.
-    half = 2.0 ** 23
+    # OGC TileMatrixSet 2.0 on the basin LAEA: a square of side 2^25 m
+    # centred on (5 S, 180), reaching Galapagos and Hawaii, 256 pixel tiles,
+    # level z pixel size 2^(17 - z) m.
+    half = 2.0 ** 24
     mats = []
-    for z in range(0, 17):
-        cell = 2.0 ** (16 - z)
+    for z in range(0, 18):
+        cell = 2.0 ** (17 - z)
         n = 2 ** z
         mats.append({
             "id": str(z),
@@ -200,7 +201,7 @@ def main():
         "id": "PacificLAEABasin",
         "title": "Pacific basin, Lambert azimuthal equal-area at 5 S, 180",
         "description": "Quadtree tile matrix set on PACGRID:LAEA_BASIN. Level 0 is one "
-                       "256 pixel tile of 65536 m pixels; each level halves the pixel size.",
+                       "256 pixel tile of 131072 m pixels; each level halves the pixel size.",
         "uri": "https://github.com/hypertidy/pacgrid/inst/tms/PacificLAEABasin.json",
         "crs": {"wkt": crs_json["LAEA_BASIN"]},
         "orderedAxes": ["E", "N"],

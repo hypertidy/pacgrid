@@ -5,8 +5,8 @@
 #'
 #' * `dep_3832`: the Digital Earth Pacific join grid, EPSG:3832 with the
 #'   dep-tools 96 km tiling (see [pac_tiles()]).
-#' * `lonlat_basin`: longitude and latitude from 125 to 240 E (longitudes past
-#'   180, `+lon_wrap=180`), 35 S to 26 N.
+#' * `lonlat_basin`: longitude and latitude from 125 E to 275 E (85 W;
+#'   longitudes past 180, `+lon_wrap=180`), 35 S to 35 N.
 #' * `laea_basin`: Lambert azimuthal equal-area centred at 5 S, 180.
 #' * `laea_<region>`: equal-area per country or territory, centred on its
 #'   EEZ, extent covering the EEZ.

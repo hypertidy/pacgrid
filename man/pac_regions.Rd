@@ -10,20 +10,23 @@ pac_regions()
 A data frame.
 }
 \description{
-One row per Digital Earth Pacific country or territory, plus the three
-Kiribati island groups (with \code{parent = "KIR"}), keyed to the Marine Regions
-EEZ by MRGID. Attributes only: the polygons come from Marine Regions
+One row per Digital Earth Pacific country or territory, the three
+Kiribati island groups (with \code{parent = "KIR"}), and the outer Pacific
+islands beyond DEP (\code{dep = FALSE}): Hawaii, the US remote islands (Johnston,
+Palmyra and Kingman, Jarvis, Howland and Baker, Wake), Norfolk Island,
+Easter Island, Clipperton and the Galapagos. Continental EEZs and Japan
+are left out. Keyed to the Marine Regions EEZ by MRGID. Attributes only: the polygons come from Marine Regions
 itself (see \code{data-raw/regions_geoparquet.R}), so nothing here goes stale
 when Marine Regions updates.
 }
 \details{
-Columns: \code{region}, \code{name}, \code{iso3}, \code{parent}, \code{sovereign}, \code{mrgid}
+Columns: \code{region}, \code{name}, \code{iso3}, \code{parent}, \code{dep}, \code{sovereign}, \code{mrgid}
 (semicolon-separated where a region has several EEZ parts), \code{lon} and
 \code{lat} (the EEZ centroid, computed in the basin equal-area projection so
 that EEZs split at 180 come out right; longitude in 0..360), the EEZ
 bounds \code{west}, \code{south}, \code{east}, \code{north} (longitudes in 0..360, so east may
-exceed 180), \code{area_km2} (geodesic, from the Marine Regions v12 polygons
-including land), and the region's PACGRID projections for area
+exceed 180), \code{area_km2} (geodesic, from the Marine Regions v12 EEZ
+polygons), and the region's PACGRID projections for area
 (\code{crs_area}) and for shape and distance (\code{crs_shape}).
 }
 \examples{
