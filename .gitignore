@@ -4,3 +4,4 @@
 *.Rcheck
 pacgrid_*.tar.gz
 __pycache__/
+docs/

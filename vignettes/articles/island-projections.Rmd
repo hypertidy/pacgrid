@@ -1,0 +1,251 @@
+---
+title: "Choosing a projection for an island group"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9,
+                      fig.height = 5, dpi = 96, out.width = "100%")
+```
+
+Every flat map changes something. A projection can keep areas true
+(equal-area) or keep angles and local shapes true (conformal), but not both.
+Its errors grow with distance from where it is centred. For a group of
+islands, the choice comes down to three questions: is the map for areas or
+for shapes, where are the islands, and how are they arranged? This article
+answers them for Fiji, Tonga, Kiribati and Hawaii with numbers, and then
+fits a projection for a group that pacgrid does not list.
+
+```{r packages, message = FALSE}
+library(pacgrid)
+library(sf)
+```
+
+## Equal-area or conformal
+
+`pac_distortion()` gives a projection's local scale at any point. Here it is
+at Nuku'alofa, Tonga, for Tonga's equal-area projection and for its conformal
+one:
+
+```{r one-point}
+p <- c(-175.2, -21.1)
+rbind(LAEA_TON  = pac_distortion(p[1], p[2], "LAEA_TON"),
+      OMERC_TON = pac_distortion(p[1], p[2], "OMERC_TON"))[, -(1:2)]
+```
+
+In the equal-area projection, the scale along the meridian (`h`) and along
+the parallel (`k`) differ by the same small amount in opposite directions,
+so area (`area`) is exactly 1 and a right angle bends by a fraction of a
+degree (`angle`). In the conformal projection, `h` equals `k`, so there is no
+angular error, and the scale is within a few parts in ten thousand of 1.
+
+Which matters depends on the job:
+
+* **Areas** (land cover, reef or mangrove extent, population density, any
+  sum of pixels): use an equal-area projection. Its error is zero for areas
+  everywhere, and it never needs a correction.
+* **Shapes, distances and directions** (detailed maps, distances between
+  islands, buffers, image texture and object detection): use a conformal
+  projection fitted to the islands. Each point has a single scale, and that
+  scale stays very close to 1 where the islands are.
+
+Every pacgrid region has both, in the `crs_area` and `crs_shape` columns of
+`pac_regions()`. For most regions `crs_shape` is the equal-area projection
+too, because a compact group is small enough that the difference is
+negligible. These groups get a conformal projection of their own:
+
+```{r groups}
+r <- pac_regions()
+grp <- r[r$crs_shape != r$crs_area, c("region", "name", "crs_area", "crs_shape")]
+grp
+```
+
+## Where the islands are
+
+To measure a projection over a group, take the points that matter, which
+here are the islands. Natural Earth's land and minor islands, read in two
+boxes either side of 180, give one point per island:
+
+```{r islands}
+ne <- function(layer) {
+  sprintf("/vsicurl/https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_%s.geojson", layer)
+}
+boxes <- c("POLYGON ((160 -55, 180 -55, 180 35, 160 35, 160 -55))",
+           "POLYGON ((-180 -55, -135 -55, -135 35, -180 35, -180 -55))")
+land <- do.call(rbind, lapply(c("land", "minor_islands"), function(layer)
+  do.call(rbind, lapply(boxes, function(b) read_sf(ne(layer), wkt_filter = b)["geometry"]))))
+basin <- pac_crs("LAEA_BASIN")
+isl <- st_cast(st_union(st_make_valid(st_transform(land, basin))), "POLYGON")
+isl <- st_sf(area_km2 = as.numeric(st_area(isl)) / 1e6, geometry = isl)
+xy <- st_coordinates(st_transform(st_centroid(st_geometry(isl)), "OGC:CRS84"))
+isl$lon <- xy[, 1] %% 360   # 0..360, so a group across 180 keeps one range
+isl$lat <- xy[, 2]
+nrow(isl)
+```
+
+The islands of a group are those inside its EEZ. The Digital Earth Pacific
+copy of the Marine Regions EEZs covers the DEP members. EEZs exclude land, so
+fill their holes first. Hawaii and New Zealand are not DEP members, so their
+islands are taken here from boxes: Hawaii between 18 N and 29 N and between
+178 W and 154 W, New Zealand's North, South and Stewart Islands between 48 S and
+34 S and between 166 E and 179 E (`pac_eez_dsn(c("USA_HAW", "NZL"))` gives a request for their EEZs
+from Marine Regions).
+
+```{r in-group}
+eez <- read_sf("/vsicurl/https://dep-public-staging.s3.us-west-2.amazonaws.com/aoi/country_boundary_eez.gpkg")
+eez <- st_transform(eez[eez$Pol_type == "200NM", ], basin)
+fill <- function(g) {
+  p <- st_cast(st_geometry(g), "POLYGON")
+  st_union(st_sfc(lapply(p, function(x) st_polygon(x[1])), crs = st_crs(g)))
+}
+cen <- st_centroid(st_geometry(isl))
+members <- lapply(setNames(nm = grp$region), function(g) {
+  if (g == "USA_HAW") return(isl[isl$lat > 18 & isl$lat < 29 & isl$lon > 182 & isl$lon < 206, ])
+  if (g == "NZL") return(isl[isl$lat > -48 & isl$lat < -34 & isl$lon > 166 & isl$lon < 179, ])
+  ids <- strsplit(r$mrgid[r$region == g], ";")[[1]]
+  isl[lengths(st_intersects(cen, fill(eez[eez$MRGID %in% ids, ]))) > 0, ]
+})
+sapply(members, nrow)
+```
+
+## How each choice does over the islands
+
+For each group, this is the largest departure of the scale from 1, in
+percent, at any of its islands. It is shown for four projections: EPSG:3832
+(the Digital Earth Pacific storage grid), the basin equal-area projection,
+the group's own equal-area projection, and its conformal projection. For the
+equal-area projections it is the larger of the two departures (`scale_max`
+and `scale_min`).
+
+```{r scale-error}
+worst <- function(m, crs) {
+  d <- pac_distortion(m$lon, m$lat, crs)
+  round(100 * max(abs(d$scale_max - 1), abs(d$scale_min - 1)), 2)
+}
+tab <- do.call(rbind, lapply(names(members), function(g) {
+  m <- members[[g]]
+  data.frame(group = g, islands = nrow(m),
+             span_km = round(max(dist(sf_project("OGC:CRS84", basin, cbind(m$lon, m$lat)))) / 1e3),
+             epsg3832 = worst(m, "EPSG:3832"),
+             basin_laea = worst(m, "LAEA_BASIN"),
+             own_laea = worst(m, grp$crs_area[grp$region == g]),
+             conformal = worst(m, grp$crs_shape[grp$region == g]))
+}))
+tab
+```
+
+Read across a row. EPSG:3832 is conformal, but its scale is true only on
+the equator, so at Fiji, Tonga and Hawaii (16 to 28 degrees from the
+equator) every distance is 8 to 13 percent too long. The basin projection
+is equal-area and centred at 5 S, 180. It does well near its centre and
+less well at Hawaii and the Line Islands, where the error is 3 to 5 percent.
+A projection centred on the group brings the error down to half a percent
+or less, which is smaller than the error in most island outlines at these
+scales.
+
+New Zealand's main islands reach 47 S, where EPSG:3832 makes distances
+half as long again as they are, and even the basin projection is off by
+nearly 8 percent. New Zealand's outlying islands, from the Kermadecs to
+Campbell Island, are better served by its equal-area projection than by the
+oblique Mercator, which is fitted to the main islands.
+
+The fitted conformal projections do best where the islands lie along a line
+(Tonga, the Line Islands, Hawaii, New Zealand), because an oblique Mercator is true along
+a whole line, not only at a point. For the compact Fiji group and the
+Gilberts, the equal-area projection's larger scale is slightly closer to 1.
+Its two scales still differ, though, so shapes bend slightly, while the
+conformal projection keeps one scale at each point.
+
+## Compact groups and long chains
+
+A conformal projection is true at a point (stereographic) or along a line
+(oblique Mercator, transverse Mercator), and its error grows with distance
+from that point or line. So the shape of the group decides the projection:
+
+* **Compact groups** spread about equally in every direction, like Fiji.
+  Use an oblique stereographic centred on the islands. pacgrid's
+  `STERE_FJI` is centred on the mean position of Fiji's islands.
+* **Chains** are much longer than they are wide, like Tonga, the Gilbert,
+  Phoenix and Line Islands, Hawaii, and New Zealand. Use an oblique Mercator whose
+  central line runs along the chain. The fit is the azimuth of the islands'
+  principal axis, with the scale on the line set a little under 1 so that
+  the error is balanced over the islands.
+
+```{r chains, fig.height = 6.5}
+draw <- function(g, title) {
+  gr <- pac_grid(g)
+  m <- members[[toupper(sub("^(omerc|stere)_", "", g))]]
+  geom <- st_transform(st_geometry(m), gr$wkt)
+  plot(st_as_sfc(st_bbox(setNames(gr$extent, c("xmin", "ymin", "xmax", "ymax")))),
+       border = "grey70", main = title, axes = TRUE)
+  plot(geom, col = "grey20", border = "grey20", add = TRUE)
+  ## a dot per island, so that small atolls are visible
+  plot(st_centroid(geom), pch = 20, cex = 0.4, col = "firebrick", add = TRUE)
+}
+op <- par(mfrow = c(1, 2), mar = c(2.5, 3, 2, 1), cex.axis = 0.7)
+draw("omerc_ton", "Tonga, PACGRID:OMERC_TON")
+draw("omerc_usa_haw", "Hawaii, PACGRID:OMERC_USA_HAW")
+par(op)
+```
+
+Both maps are north-up at their centre, and their axes are in metres. Each
+grid's extent is the group's EEZ in that projection, and the chain runs
+diagonally because the projection's line follows the islands.
+
+## Kiribati: one country, three groups
+
+Kiribati's three island groups are thousands of kilometres apart. One
+equal-area projection serves the whole country (`LAEA_KIR`), and each group
+has a conformal projection for detailed work:
+
+```{r kiribati}
+kir <- r[r$parent == "KIR" | r$region == "KIR", c("region", "lon", "lat", "crs_area", "crs_shape")]
+kir
+round(sapply(c("KIR_GIL", "KIR_PHX", "KIR_LIN"), function(g)
+  worst(members[[g]], "LAEA_KIR")), 2)   # the country projection at each group
+```
+
+On the country projection the outer groups have scale errors of up to 2
+percent. That is fine for areas, because the projection is equal-area, but
+it is too large for distances or detailed maps. Use each group's own
+projection for those.
+
+## A projection for a group pacgrid does not list
+
+The Marquesas Islands are one group within French Polynesia, which has a
+single equal-area projection for its whole EEZ. To fit a stereographic for
+the Marquesas, take the islands, put their centre at their mean position (in
+an equal-area projection, so that the mean is a fair one), and set the scale
+factor at the centre so that the error is balanced between the centre and
+the farthest island: `k0 = 1 - d^2 / (8 R^2)` for the largest distance `d`
+from the centre.
+
+```{r marquesas}
+mq <- isl[isl$lon > 219 & isl$lon < 222 & isl$lat > -11 & isl$lat < -7.5, ]
+nrow(mq)
+pyf <- pac_crs("LAEA_PYF")
+cen <- st_coordinates(st_centroid(st_transform(st_geometry(mq), pyf)))
+mid <- sf_project(pyf, "OGC:CRS84", matrix(colMeans(cen), 1))
+d <- max(sqrt(rowSums(sweep(cen, 2, colMeans(cen))^2)))
+R <- 6371008.8
+k0 <- 1 - d^2 / (8 * R^2)
+marq <- sprintf("+proj=stere +lat_0=%.2f +lon_0=%.2f +k=%.7f +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+                mid[2], mid[1], k0)
+marq
+ll <- sf_project(pyf, "OGC:CRS84", cen)
+m <- data.frame(lon = ll[, 1], lat = ll[, 2])
+c(islands = nrow(m), radius_km = round(d / 1e3),
+  pyf_laea = worst(m, "LAEA_PYF"), marquesas_stere = worst(m, marq))
+```
+
+A PROJ string like this is a complete definition. It can be written into a
+GeoTIFF, GeoParquet or STAC record as WKT or PROJJSON
+(`sf::st_crs(marq)$wkt`), and any GDAL, PROJ or pyproj reader will
+understand it without a registered code.
+
+## How the pacgrid projections were fitted
+
+`data-raw/fit_regions.py` in the package source holds the fitting code for
+every PACGRID projection: centres from EEZ centroids taken in the basin
+projection, oblique Mercator azimuths from the islands' principal axis, and
+scale factors balanced over the islands. `data-raw/README.md` lists the
+inputs.

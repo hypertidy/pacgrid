@@ -31,5 +31,6 @@ Suggests:
     sf,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
+Config/Needs/website: ggplot2, hypertidy/ximage, lwgeom, pkgdown
 URL: https://github.com/hypertidy/pacgrid
 BugReports: https://github.com/hypertidy/pacgrid/issues

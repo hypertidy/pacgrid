@@ -58,6 +58,7 @@ library(pacgrid)
 
 pac_regions()                               # Oceania; pac_regions("all") for every row
 pac_grids()
+pac_distortion(c(178.4, -157.9), c(-18.1, 21.3), "LAEA_BASIN")   # scale and shape error at Suva, Honolulu
 g <- pac_grid("laea_fji", res = 500)        # CRS, extent, resolution, dimension
 
 # put any GDAL source onto a grid: a lazy VRT, read across 180 in one pass
@@ -72,6 +73,27 @@ pac_tiles(c(176, -19.5, -178, -15.5))
 # PACGRID: names everywhere PROJ is used, after one call per session
 pac_use_proj_db()
 ```
+
+## Articles
+
+The package site has worked articles on mapping the Pacific with live data,
+each run end to end:
+
+* Mapping the Pacific: read native, project once, never shift; one map of
+  Oceania and how far one projection stretches.
+* Working across 180: vectors, rasters, bounding boxes and ggplot2 labels.
+* Choosing a projection for an island group: equal-area or conformal,
+  compact groups and long chains, with measured scale errors.
+* Land: Copernicus DEM and Digital Earth Pacific shorelines on Taveuni,
+  across 180; small islands at a readable size.
+* Bathymetry: GEBCO on the Oceania grid and on the Tonga Trench.
+* Ocean and atmosphere: OISST and ERA5 on the lon/lat and equal-area grids.
+* Digital Earth Pacific: tiles, items, a mosaic across 180, and joining on
+  the DEP grid.
+* Areas, pixels and hexagons.
+
+The sources are in `vignettes/articles/`; they read data over the network,
+so they are built by pkgdown and not by `R CMD check`.
 
 ## Python and the web
 
