@@ -1,0 +1,606 @@
+{
+ "pacgrid_grids": "0.1",
+ "grids": [
+  {
+   "name": "dep_3832",
+   "crs": "EPSG:3832",
+   "extent": [
+    -2136000,
+    -3232000,
+    9576000,
+    2336000
+   ],
+   "resolution": [
+    30,
+    30
+   ],
+   "tile_origin": [
+    -3000000,
+    -4000000
+   ],
+   "tile_size": [
+    96000,
+    96000
+   ],
+   "tile_index": "column from tile_origin x, row from tile_origin y, both increasing (north is up); tile (c, r) covers x0 + c * size to x0 + (c + 1) * size",
+   "region": "BASIN",
+   "kind": "join",
+   "note": "Digital Earth Pacific tiling (dep-tools grids.py); extent covers the published dep_grid.parquet tiles, columns 9 to 130 and rows 8 to 65"
+  },
+  {
+   "name": "lonlat_basin",
+   "crs": "+proj=longlat +datum=WGS84 +lon_wrap=180 +no_defs +type=crs",
+   "extent": [
+    125,
+    -35,
+    240,
+    26
+   ],
+   "resolution": [
+    0.05,
+    0.05
+   ],
+   "region": "BASIN",
+   "kind": "interchange",
+   "note": "Longitudes run past 180; GDAL reads both halves of a -180..180 source in one warp when the target CRS has +lon_wrap=180"
+  },
+  {
+   "name": "laea_basin",
+   "crs": "PACGRID:LAEA_BASIN",
+   "crs_file": "crs/PACGRID_LAEA_BASIN.json",
+   "crs_proj": "+proj=laea +lat_0=-5 +lon_0=180 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -5440000,
+    -3120000,
+    5760000,
+    3220000
+   ],
+   "resolution": [
+    5000,
+    5000
+   ],
+   "region": "BASIN",
+   "kind": "area"
+  },
+  {
+   "name": "laea_asm",
+   "crs": "PACGRID:LAEA_ASM",
+   "crs_file": "crs/PACGRID_LAEA_ASM.json",
+   "crs_proj": "+proj=laea +lat_0=-13.8 +lon_0=-169.1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -520000,
+    -420000,
+    420000,
+    420000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "ASM",
+   "kind": "area"
+  },
+  {
+   "name": "laea_cok",
+   "crs": "PACGRID:LAEA_COK",
+   "crs_file": "crs/PACGRID_LAEA_COK.json",
+   "crs_proj": "+proj=laea +lat_0=-14.9 +lon_0=-161.4 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -790000,
+    -1160000,
+    720000,
+    1010000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "COK",
+   "kind": "area"
+  },
+  {
+   "name": "laea_fji",
+   "crs": "PACGRID:LAEA_FJI",
+   "crs_file": "crs/PACGRID_LAEA_FJI.json",
+   "crs_proj": "+proj=laea +lat_0=-17.9 +lon_0=177.7 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -520000,
+    -800000,
+    650000,
+    900000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "FJI",
+   "kind": "area"
+  },
+  {
+   "name": "omerc_fji",
+   "crs": "PACGRID:OMERC_FJI",
+   "crs_file": "crs/PACGRID_OMERC_FJI.json",
+   "crs_proj": "+proj=omerc +lat_0=-17.7 +lonc=179.5 +alpha=-45 +gamma=-45 +k_0=0.9972 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -710000,
+    -830000,
+    450000,
+    870000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "FJI",
+   "kind": "shape"
+  },
+  {
+   "name": "laea_fsm",
+   "crs": "PACGRID:LAEA_FSM",
+   "crs_file": "crs/PACGRID_LAEA_FSM.json",
+   "crs_proj": "+proj=laea +lat_0=6.8 +lon_0=150.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -1660000,
+    -880000,
+    1690000,
+    760000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "FSM",
+   "kind": "area"
+  },
+  {
+   "name": "laea_gum",
+   "crs": "PACGRID:LAEA_GUM",
+   "crs_file": "crs/PACGRID_LAEA_GUM.json",
+   "crs_proj": "+proj=laea +lat_0=12.9 +lon_0=144 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -310000,
+    -220000,
+    450000,
+    320000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "GUM",
+   "kind": "area"
+  },
+  {
+   "name": "laea_kir",
+   "crs": "PACGRID:LAEA_KIR",
+   "crs_file": "crs/PACGRID_LAEA_KIR.json",
+   "crs_proj": "+proj=laea +lat_0=-2.9 +lon_0=-168.3 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -2630000,
+    -1240000,
+    2350000,
+    1190000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "KIR",
+   "kind": "area"
+  },
+  {
+   "name": "laea_kir_gil",
+   "crs": "PACGRID:LAEA_KIR_GIL",
+   "crs_file": "crs/PACGRID_LAEA_KIR_GIL.json",
+   "crs_proj": "+proj=laea +lat_0=-0.3 +lon_0=173.9 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -670000,
+    -450000,
+    700000,
+    660000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "KIR_GIL",
+   "kind": "area"
+  },
+  {
+   "name": "omerc_kir_gil",
+   "crs": "PACGRID:OMERC_KIR_GIL",
+   "crs_file": "crs/PACGRID_OMERC_KIR_GIL.json",
+   "crs_proj": "+proj=omerc +lat_0=0.1 +lonc=173.9 +alpha=-43.5 +gamma=-43.5 +k_0=0.9989 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -680000,
+    -500000,
+    700000,
+    620000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "KIR_GIL",
+   "kind": "shape"
+  },
+  {
+   "name": "laea_kir_phx",
+   "crs": "PACGRID:LAEA_KIR_PHX",
+   "crs_file": "crs/PACGRID_LAEA_KIR_PHX.json",
+   "crs_proj": "+proj=laea +lat_0=-3.7 +lon_0=-172.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -600000,
+    -460000,
+    570000,
+    480000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "KIR_PHX",
+   "kind": "area"
+  },
+  {
+   "name": "omerc_kir_phx",
+   "crs": "PACGRID:OMERC_KIR_PHX",
+   "crs_file": "crs/PACGRID_OMERC_KIR_PHX.json",
+   "crs_proj": "+proj=omerc +lat_0=-4.1 +lonc=-172.8 +alpha=69 +gamma=69 +k_0=0.9999 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -570000,
+    -410000,
+    610000,
+    520000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "KIR_PHX",
+   "kind": "shape"
+  },
+  {
+   "name": "laea_kir_lin",
+   "crs": "PACGRID:LAEA_KIR_LIN",
+   "crs_file": "crs/PACGRID_LAEA_KIR_LIN.json",
+   "crs_proj": "+proj=laea +lat_0=-3.8 +lon_0=-154.9 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -910000,
+    -1120000,
+    890000,
+    1290000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "KIR_LIN",
+   "kind": "area"
+  },
+  {
+   "name": "omerc_kir_lin",
+   "crs": "PACGRID:OMERC_KIR_LIN",
+   "crs_file": "crs/PACGRID_OMERC_KIR_LIN.json",
+   "crs_proj": "+proj=omerc +lat_0=-5.9 +lonc=-153.5 +alpha=-32.5 +gamma=-32.5 +k_0=0.9997 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -1070000,
+    -880000,
+    740000,
+    1530000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "KIR_LIN",
+   "kind": "shape"
+  },
+  {
+   "name": "laea_mhl",
+   "crs": "PACGRID:LAEA_MHL",
+   "crs_file": "crs/PACGRID_LAEA_MHL.json",
+   "crs_proj": "+proj=laea +lat_0=10.1 +lon_0=167.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -1100000,
+    -920000,
+    890000,
+    870000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "MHL",
+   "kind": "area"
+  },
+  {
+   "name": "laea_mnp",
+   "crs": "PACGRID:LAEA_MNP",
+   "crs_file": "crs/PACGRID_LAEA_MNP.json",
+   "crs_proj": "+proj=laea +lat_0=18.2 +lon_0=145.8 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -470000,
+    -660000,
+    400000,
+    640000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "MNP",
+   "kind": "area"
+  },
+  {
+   "name": "laea_ncl",
+   "crs": "PACGRID:LAEA_NCL",
+   "crs_file": "crs/PACGRID_LAEA_NCL.json",
+   "crs_proj": "+proj=laea +lat_0=-21 +lon_0=163.2 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -730000,
+    -580000,
+    740000,
+    690000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "NCL",
+   "kind": "area"
+  },
+  {
+   "name": "laea_niu",
+   "crs": "PACGRID:LAEA_NIU",
+   "crs_file": "crs/PACGRID_LAEA_NIU.json",
+   "crs_proj": "+proj=laea +lat_0=-19.5 +lon_0=-169.3 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -290000,
+    -340000,
+    320000,
+    330000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "NIU",
+   "kind": "area"
+  },
+  {
+   "name": "laea_nru",
+   "crs": "PACGRID:LAEA_NRU",
+   "crs_file": "crs/PACGRID_LAEA_NRU.json",
+   "crs_proj": "+proj=laea +lat_0=-0.6 +lon_0=166.1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -290000,
+    -370000,
+    280000,
+    370000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "NRU",
+   "kind": "area"
+  },
+  {
+   "name": "laea_pcn",
+   "crs": "PACGRID:LAEA_PCN",
+   "crs_file": "crs/PACGRID_LAEA_PCN.json",
+   "crs_proj": "+proj=laea +lat_0=-24.6 +lon_0=-127.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -600000,
+    -430000,
+    650000,
+    450000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "PCN",
+   "kind": "area"
+  },
+  {
+   "name": "laea_plw",
+   "crs": "PACGRID:LAEA_PLW",
+   "crs_file": "crs/PACGRID_LAEA_PLW.json",
+   "crs_proj": "+proj=laea +lat_0=6.4 +lon_0=133.1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -400000,
+    -530000,
+    430000,
+    580000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "PLW",
+   "kind": "area"
+  },
+  {
+   "name": "laea_png",
+   "crs": "PACGRID:LAEA_PNG",
+   "crs_file": "crs/PACGRID_LAEA_PNG.json",
+   "crs_proj": "+proj=laea +lat_0=-5.6 +lon_0=149.9 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -1170000,
+    -1020000,
+    1430000,
+    910000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "PNG",
+   "kind": "area"
+  },
+  {
+   "name": "laea_pyf",
+   "crs": "PACGRID:LAEA_PYF",
+   "crs_file": "crs/PACGRID_LAEA_PYF.json",
+   "crs_proj": "+proj=laea +lat_0=-18.6 +lon_0=-144.2 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -1490000,
+    -1400000,
+    1270000,
+    1550000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "PYF",
+   "kind": "area"
+  },
+  {
+   "name": "laea_slb",
+   "crs": "PACGRID:LAEA_SLB",
+   "crs_file": "crs/PACGRID_LAEA_SLB.json",
+   "crs_proj": "+proj=laea +lat_0=-10 +lon_0=163.6 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -1000000,
+    -680000,
+    1090000,
+    650000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "SLB",
+   "kind": "area"
+  },
+  {
+   "name": "laea_tkl",
+   "crs": "PACGRID:LAEA_TKL",
+   "crs_file": "crs/PACGRID_LAEA_TKL.json",
+   "crs_proj": "+proj=laea +lat_0=-8.6 +lon_0=-172.1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -420000,
+    -280000,
+    460000,
+    240000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "TKL",
+   "kind": "area"
+  },
+  {
+   "name": "laea_ton",
+   "crs": "PACGRID:LAEA_TON",
+   "crs_file": "crs/PACGRID_LAEA_TON.json",
+   "crs_proj": "+proj=laea +lat_0=-20.2 +lon_0=-174.8 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -440000,
+    -610000,
+    380000,
+    670000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "TON",
+   "kind": "area"
+  },
+  {
+   "name": "omerc_ton",
+   "crs": "PACGRID:OMERC_TON",
+   "crs_file": "crs/PACGRID_OMERC_TON.json",
+   "crs_proj": "+proj=omerc +lat_0=-18.6 +lonc=-174.5 +alpha=12.5 +gamma=12.5 +k_0=0.9998 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -470000,
+    -790000,
+    350000,
+    500000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "TON",
+   "kind": "shape"
+  },
+  {
+   "name": "laea_tuv",
+   "crs": "PACGRID:LAEA_TUV",
+   "crs_file": "crs/PACGRID_LAEA_TUV.json",
+   "crs_proj": "+proj=laea +lat_0=-7.8 +lon_0=178.2 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -610000,
+    -610000,
+    560000,
+    430000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "TUV",
+   "kind": "area"
+  },
+  {
+   "name": "laea_vut",
+   "crs": "PACGRID:LAEA_VUT",
+   "crs_file": "crs/PACGRID_LAEA_VUT.json",
+   "crs_proj": "+proj=laea +lat_0=-16.6 +lon_0=168.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -560000,
+    -560000,
+    540000,
+    480000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "VUT",
+   "kind": "area"
+  },
+  {
+   "name": "laea_wlf",
+   "crs": "PACGRID:LAEA_WLF",
+   "crs_file": "crs/PACGRID_LAEA_WLF.json",
+   "crs_proj": "+proj=laea +lat_0=-12.8 +lon_0=-176.9 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -390000,
+    -350000,
+    290000,
+    330000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "WLF",
+   "kind": "area"
+  },
+  {
+   "name": "laea_wsm",
+   "crs": "PACGRID:LAEA_WSM",
+   "crs_file": "crs/PACGRID_LAEA_WSM.json",
+   "crs_proj": "+proj=laea +lat_0=-13.3 +lon_0=-172.7 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -200000,
+    -290000,
+    240000,
+    260000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "WSM",
+   "kind": "area"
+  }
+ ]
+}

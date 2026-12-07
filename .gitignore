@@ -1,0 +1,6 @@
+.Rproj.user
+.Rhistory
+.RData
+*.Rcheck
+pacgrid_*.tar.gz
+__pycache__/

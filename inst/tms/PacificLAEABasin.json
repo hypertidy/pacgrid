@@ -1,0 +1,620 @@
+{
+ "id": "PacificLAEABasin",
+ "title": "Pacific basin, Lambert azimuthal equal-area at 5 S, 180",
+ "description": "Quadtree tile matrix set on PACGRID:LAEA_BASIN. Level 0 is one 256 pixel tile of 65536 m pixels; each level halves the pixel size.",
+ "uri": "https://github.com/hypertidy/pacgrid/inst/tms/PacificLAEABasin.json",
+ "crs": {
+  "wkt": {
+   "$schema": "https://proj.org/schemas/v0.7/projjson.schema.json",
+   "type": "ProjectedCRS",
+   "name": "WGS 84 / Pacific basin LAEA",
+   "base_crs": {
+    "type": "GeographicCRS",
+    "name": "WGS 84",
+    "datum_ensemble": {
+     "name": "World Geodetic System 1984 ensemble",
+     "members": [
+      {
+       "name": "World Geodetic System 1984 (Transit)",
+       "id": {
+        "authority": "EPSG",
+        "code": 1166
+       }
+      },
+      {
+       "name": "World Geodetic System 1984 (G730)",
+       "id": {
+        "authority": "EPSG",
+        "code": 1152
+       }
+      },
+      {
+       "name": "World Geodetic System 1984 (G873)",
+       "id": {
+        "authority": "EPSG",
+        "code": 1153
+       }
+      },
+      {
+       "name": "World Geodetic System 1984 (G1150)",
+       "id": {
+        "authority": "EPSG",
+        "code": 1154
+       }
+      },
+      {
+       "name": "World Geodetic System 1984 (G1674)",
+       "id": {
+        "authority": "EPSG",
+        "code": 1155
+       }
+      },
+      {
+       "name": "World Geodetic System 1984 (G1762)",
+       "id": {
+        "authority": "EPSG",
+        "code": 1156
+       }
+      },
+      {
+       "name": "World Geodetic System 1984 (G2139)",
+       "id": {
+        "authority": "EPSG",
+        "code": 1309
+       }
+      },
+      {
+       "name": "World Geodetic System 1984 (G2296)",
+       "id": {
+        "authority": "EPSG",
+        "code": 1383
+       }
+      }
+     ],
+     "ellipsoid": {
+      "name": "WGS 84",
+      "semi_major_axis": 6378137,
+      "inverse_flattening": 298.257223563
+     },
+     "accuracy": "2.0",
+     "id": {
+      "authority": "EPSG",
+      "code": 6326
+     }
+    },
+    "coordinate_system": {
+     "subtype": "ellipsoidal",
+     "axis": [
+      {
+       "name": "Geodetic latitude",
+       "abbreviation": "Lat",
+       "direction": "north",
+       "unit": "degree"
+      },
+      {
+       "name": "Geodetic longitude",
+       "abbreviation": "Lon",
+       "direction": "east",
+       "unit": "degree"
+      }
+     ]
+    },
+    "id": {
+     "authority": "EPSG",
+     "code": 4326
+    }
+   },
+   "conversion": {
+    "name": "Pacific basin LAEA",
+    "method": {
+     "name": "Lambert Azimuthal Equal Area",
+     "id": {
+      "authority": "EPSG",
+      "code": 9820
+     }
+    },
+    "parameters": [
+     {
+      "name": "Latitude of natural origin",
+      "value": -5,
+      "unit": "degree",
+      "id": {
+       "authority": "EPSG",
+       "code": 8801
+      }
+     },
+     {
+      "name": "Longitude of natural origin",
+      "value": 180,
+      "unit": "degree",
+      "id": {
+       "authority": "EPSG",
+       "code": 8802
+      }
+     },
+     {
+      "name": "False easting",
+      "value": 0,
+      "unit": "metre",
+      "id": {
+       "authority": "EPSG",
+       "code": 8806
+      }
+     },
+     {
+      "name": "False northing",
+      "value": 0,
+      "unit": "metre",
+      "id": {
+       "authority": "EPSG",
+       "code": 8807
+      }
+     }
+    ]
+   },
+   "coordinate_system": {
+    "subtype": "Cartesian",
+    "axis": [
+     {
+      "name": "Easting",
+      "abbreviation": "E",
+      "direction": "east",
+      "unit": "metre"
+     },
+     {
+      "name": "Northing",
+      "abbreviation": "N",
+      "direction": "north",
+      "unit": "metre"
+     }
+    ]
+   },
+   "scope": "Area statistics and maps.",
+   "area": "Pacific basin, 125 E to 120 W, 35 S to 26 N.",
+   "bbox": {
+    "south_latitude": -35.0,
+    "west_longitude": 125.0,
+    "north_latitude": 26.0,
+    "east_longitude": -120.0
+   },
+   "id": {
+    "authority": "PACGRID",
+    "code": "LAEA_BASIN"
+   }
+  }
+ },
+ "orderedAxes": [
+  "E",
+  "N"
+ ],
+ "boundingBox": {
+  "lowerLeft": [
+   -8388608.0,
+   -8388608.0
+  ],
+  "upperRight": [
+   8388608.0,
+   8388608.0
+  ],
+  "crs": {
+   "wkt": {
+    "$schema": "https://proj.org/schemas/v0.7/projjson.schema.json",
+    "type": "ProjectedCRS",
+    "name": "WGS 84 / Pacific basin LAEA",
+    "base_crs": {
+     "type": "GeographicCRS",
+     "name": "WGS 84",
+     "datum_ensemble": {
+      "name": "World Geodetic System 1984 ensemble",
+      "members": [
+       {
+        "name": "World Geodetic System 1984 (Transit)",
+        "id": {
+         "authority": "EPSG",
+         "code": 1166
+        }
+       },
+       {
+        "name": "World Geodetic System 1984 (G730)",
+        "id": {
+         "authority": "EPSG",
+         "code": 1152
+        }
+       },
+       {
+        "name": "World Geodetic System 1984 (G873)",
+        "id": {
+         "authority": "EPSG",
+         "code": 1153
+        }
+       },
+       {
+        "name": "World Geodetic System 1984 (G1150)",
+        "id": {
+         "authority": "EPSG",
+         "code": 1154
+        }
+       },
+       {
+        "name": "World Geodetic System 1984 (G1674)",
+        "id": {
+         "authority": "EPSG",
+         "code": 1155
+        }
+       },
+       {
+        "name": "World Geodetic System 1984 (G1762)",
+        "id": {
+         "authority": "EPSG",
+         "code": 1156
+        }
+       },
+       {
+        "name": "World Geodetic System 1984 (G2139)",
+        "id": {
+         "authority": "EPSG",
+         "code": 1309
+        }
+       },
+       {
+        "name": "World Geodetic System 1984 (G2296)",
+        "id": {
+         "authority": "EPSG",
+         "code": 1383
+        }
+       }
+      ],
+      "ellipsoid": {
+       "name": "WGS 84",
+       "semi_major_axis": 6378137,
+       "inverse_flattening": 298.257223563
+      },
+      "accuracy": "2.0",
+      "id": {
+       "authority": "EPSG",
+       "code": 6326
+      }
+     },
+     "coordinate_system": {
+      "subtype": "ellipsoidal",
+      "axis": [
+       {
+        "name": "Geodetic latitude",
+        "abbreviation": "Lat",
+        "direction": "north",
+        "unit": "degree"
+       },
+       {
+        "name": "Geodetic longitude",
+        "abbreviation": "Lon",
+        "direction": "east",
+        "unit": "degree"
+       }
+      ]
+     },
+     "id": {
+      "authority": "EPSG",
+      "code": 4326
+     }
+    },
+    "conversion": {
+     "name": "Pacific basin LAEA",
+     "method": {
+      "name": "Lambert Azimuthal Equal Area",
+      "id": {
+       "authority": "EPSG",
+       "code": 9820
+      }
+     },
+     "parameters": [
+      {
+       "name": "Latitude of natural origin",
+       "value": -5,
+       "unit": "degree",
+       "id": {
+        "authority": "EPSG",
+        "code": 8801
+       }
+      },
+      {
+       "name": "Longitude of natural origin",
+       "value": 180,
+       "unit": "degree",
+       "id": {
+        "authority": "EPSG",
+        "code": 8802
+       }
+      },
+      {
+       "name": "False easting",
+       "value": 0,
+       "unit": "metre",
+       "id": {
+        "authority": "EPSG",
+        "code": 8806
+       }
+      },
+      {
+       "name": "False northing",
+       "value": 0,
+       "unit": "metre",
+       "id": {
+        "authority": "EPSG",
+        "code": 8807
+       }
+      }
+     ]
+    },
+    "coordinate_system": {
+     "subtype": "Cartesian",
+     "axis": [
+      {
+       "name": "Easting",
+       "abbreviation": "E",
+       "direction": "east",
+       "unit": "metre"
+      },
+      {
+       "name": "Northing",
+       "abbreviation": "N",
+       "direction": "north",
+       "unit": "metre"
+      }
+     ]
+    },
+    "scope": "Area statistics and maps.",
+    "area": "Pacific basin, 125 E to 120 W, 35 S to 26 N.",
+    "bbox": {
+     "south_latitude": -35.0,
+     "west_longitude": 125.0,
+     "north_latitude": 26.0,
+     "east_longitude": -120.0
+    },
+    "id": {
+     "authority": "PACGRID",
+     "code": "LAEA_BASIN"
+    }
+   }
+  }
+ },
+ "tileMatrices": [
+  {
+   "id": "0",
+   "scaleDenominator": 234057142.85714287,
+   "cellSize": 65536.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 1,
+   "matrixHeight": 1
+  },
+  {
+   "id": "1",
+   "scaleDenominator": 117028571.42857143,
+   "cellSize": 32768.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 2,
+   "matrixHeight": 2
+  },
+  {
+   "id": "2",
+   "scaleDenominator": 58514285.71428572,
+   "cellSize": 16384.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 4,
+   "matrixHeight": 4
+  },
+  {
+   "id": "3",
+   "scaleDenominator": 29257142.85714286,
+   "cellSize": 8192.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 8,
+   "matrixHeight": 8
+  },
+  {
+   "id": "4",
+   "scaleDenominator": 14628571.42857143,
+   "cellSize": 4096.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 16,
+   "matrixHeight": 16
+  },
+  {
+   "id": "5",
+   "scaleDenominator": 7314285.714285715,
+   "cellSize": 2048.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 32,
+   "matrixHeight": 32
+  },
+  {
+   "id": "6",
+   "scaleDenominator": 3657142.8571428573,
+   "cellSize": 1024.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 64,
+   "matrixHeight": 64
+  },
+  {
+   "id": "7",
+   "scaleDenominator": 1828571.4285714286,
+   "cellSize": 512.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 128,
+   "matrixHeight": 128
+  },
+  {
+   "id": "8",
+   "scaleDenominator": 914285.7142857143,
+   "cellSize": 256.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 256,
+   "matrixHeight": 256
+  },
+  {
+   "id": "9",
+   "scaleDenominator": 457142.85714285716,
+   "cellSize": 128.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 512,
+   "matrixHeight": 512
+  },
+  {
+   "id": "10",
+   "scaleDenominator": 228571.42857142858,
+   "cellSize": 64.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 1024,
+   "matrixHeight": 1024
+  },
+  {
+   "id": "11",
+   "scaleDenominator": 114285.71428571429,
+   "cellSize": 32.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 2048,
+   "matrixHeight": 2048
+  },
+  {
+   "id": "12",
+   "scaleDenominator": 57142.857142857145,
+   "cellSize": 16.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 4096,
+   "matrixHeight": 4096
+  },
+  {
+   "id": "13",
+   "scaleDenominator": 28571.428571428572,
+   "cellSize": 8.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 8192,
+   "matrixHeight": 8192
+  },
+  {
+   "id": "14",
+   "scaleDenominator": 14285.714285714286,
+   "cellSize": 4.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 16384,
+   "matrixHeight": 16384
+  },
+  {
+   "id": "15",
+   "scaleDenominator": 7142.857142857143,
+   "cellSize": 2.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 32768,
+   "matrixHeight": 32768
+  },
+  {
+   "id": "16",
+   "scaleDenominator": 3571.4285714285716,
+   "cellSize": 1.0,
+   "cornerOfOrigin": "topLeft",
+   "pointOfOrigin": [
+    -8388608.0,
+    8388608.0
+   ],
+   "tileWidth": 256,
+   "tileHeight": 256,
+   "matrixWidth": 65536,
+   "matrixHeight": 65536
+  }
+ ]
+}

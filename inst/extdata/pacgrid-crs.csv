@@ -1,0 +1,32 @@
+code,name,kind,region,proj,west,south,east,north,xmin,ymin,xmax,ymax,note
+LAEA_BASIN,WGS 84 / Pacific basin LAEA,area,BASIN,+proj=laea +lat_0=-5 +lon_0=180 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,125,-35,240,26,-5440000,-3120000,5760000,3220000,
+LAEA_ASM,WGS 84 / American Samoa LAEA,area,ASM,+proj=laea +lat_0=-13.8 +lon_0=-169.1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,186.2,-17.6,194.8,-10,-520000,-420000,420000,420000,
+LAEA_COK,WGS 84 / Cook Islands LAEA,area,COK,+proj=laea +lat_0=-14.9 +lon_0=-161.4 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,191.4,-25.4,205.2,-5.8,-790000,-1160000,720000,1010000,
+LAEA_FJI,WGS 84 / Fiji LAEA,area,FJI,+proj=laea +lat_0=-17.9 +lon_0=177.7 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,172.7,-25.1,183.8,-9.7,-520000,-800000,650000,900000,
+OMERC_FJI,WGS 84 / Fiji oblique Mercator,shape,FJI,+proj=omerc +lat_0=-17.7 +lonc=179.5 +alpha=-45 +gamma=-45 +k_0=0.9972 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,172.7,-25.1,183.8,-9.7,-710000,-830000,450000,870000,46 islands; central line azimuth -45; islands within 677 km of the line
+LAEA_FSM,WGS 84 / Federated States of Micronesia LAEA,area,FSM,+proj=laea +lat_0=6.8 +lon_0=150.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,135.3,-1.2,165.7,13.5,-1660000,-880000,1690000,760000,
+LAEA_GUM,WGS 84 / Guam LAEA,area,GUM,+proj=laea +lat_0=12.9 +lon_0=144 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,141.1,10.9,148.1,15.8,-310000,-220000,450000,320000,
+LAEA_KIR,WGS 84 / Kiribati LAEA,area,KIR,+proj=laea +lat_0=-2.9 +lon_0=-168.3 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,167.8,-13.9,213.2,7.9,-2630000,-1240000,2350000,1190000,
+LAEA_KIR_GIL,"WGS 84 / Kiribati, Gilbert Islands LAEA",area,KIR_GIL,+proj=laea +lat_0=-0.3 +lon_0=173.9 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,167.8,-4.4,180.2,5.7,-670000,-450000,700000,660000,
+OMERC_KIR_GIL,"WGS 84 / Kiribati, Gilbert Islands oblique Mercator",shape,KIR_GIL,+proj=omerc +lat_0=0.1 +lonc=173.9 +alpha=-43.5 +gamma=-43.5 +k_0=0.9989 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,167.8,-4.4,180.2,5.7,-680000,-500000,700000,620000,32 islands; central line azimuth -43.5; islands within 425 km of the line
+LAEA_KIR_PHX,"WGS 84 / Kiribati, Phoenix Islands LAEA",area,KIR_PHX,+proj=laea +lat_0=-3.7 +lon_0=-172.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,182.1,-7.8,192.7,0.6,-600000,-460000,570000,480000,
+OMERC_KIR_PHX,"WGS 84 / Kiribati, Phoenix Islands oblique Mercator",shape,KIR_PHX,+proj=omerc +lat_0=-4.1 +lonc=-172.8 +alpha=69 +gamma=69 +k_0=0.9999 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,182.1,-7.8,192.7,0.6,-570000,-410000,610000,520000,7 islands; central line azimuth 69; islands within 95 km of the line
+LAEA_KIR_LIN,"WGS 84 / Kiribati, Line Islands LAEA",area,KIR_LIN,+proj=laea +lat_0=-3.8 +lon_0=-154.9 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,196.9,-13.9,213.2,7.9,-910000,-1120000,890000,1290000,
+OMERC_KIR_LIN,"WGS 84 / Kiribati, Line Islands oblique Mercator",shape,KIR_LIN,+proj=omerc +lat_0=-5.9 +lonc=-153.5 +alpha=-32.5 +gamma=-32.5 +k_0=0.9997 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,196.9,-13.9,213.2,7.9,-1070000,-880000,740000,1530000,12 islands; central line azimuth -32.5; islands within 212 km of the line
+LAEA_MHL,WGS 84 / Marshall Islands LAEA,area,MHL,+proj=laea +lat_0=10.1 +lon_0=167.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,157.4,1.7,175.6,18,-1100000,-920000,890000,870000,
+LAEA_MNP,WGS 84 / Northern Mariana Islands LAEA,area,MNP,+proj=laea +lat_0=18.2 +lon_0=145.8 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,141.3,12.2,149.6,23.9,-470000,-660000,400000,640000,
+LAEA_NCL,WGS 84 / New Caledonia LAEA,area,NCL,+proj=laea +lat_0=-21 +lon_0=163.2 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,156.2,-26.3,170.6,-14.7,-730000,-580000,740000,690000,
+LAEA_NIU,WGS 84 / Niue LAEA,area,NIU,+proj=laea +lat_0=-19.5 +lon_0=-169.3 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,187.9,-22.6,193.7,-16.5,-290000,-340000,320000,330000,
+LAEA_NRU,WGS 84 / Nauru LAEA,area,NRU,+proj=laea +lat_0=-0.6 +lon_0=166.1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,163.5,-4,168.6,2.7,-290000,-370000,280000,370000,
+LAEA_PCN,WGS 84 / Pitcairn Islands LAEA,area,PCN,+proj=laea +lat_0=-24.6 +lon_0=-127.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,226.5,-28.5,238.9,-20.5,-600000,-430000,650000,450000,
+LAEA_PLW,WGS 84 / Palau LAEA,area,PLW,+proj=laea +lat_0=6.4 +lon_0=133.1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,129.5,1.6,137,11.6,-400000,-530000,430000,580000,
+LAEA_PNG,WGS 84 / Papua New Guinea LAEA,area,PNG,+proj=laea +lat_0=-5.6 +lon_0=149.9 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,139.2,-14.8,162.9,2.6,-1170000,-1020000,1430000,910000,
+LAEA_PYF,WGS 84 / French Polynesia LAEA,area,PYF,+proj=laea +lat_0=-18.6 +lon_0=-144.2 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,201.8,-31.3,228.1,-4.5,-1490000,-1400000,1270000,1550000,
+LAEA_SLB,WGS 84 / Solomon Islands LAEA,area,SLB,+proj=laea +lat_0=-10 +lon_0=163.6 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,154.5,-16.2,173.6,-4.1,-1000000,-680000,1090000,650000,
+LAEA_TKL,WGS 84 / Tokelau LAEA,area,TKL,+proj=laea +lat_0=-8.6 +lon_0=-172.1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,184.1,-11.1,192,-6.4,-420000,-280000,460000,240000,
+LAEA_TON,WGS 84 / Tonga LAEA,area,TON,+proj=laea +lat_0=-20.2 +lon_0=-174.8 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,180.9,-25.7,188.7,-14.1,-440000,-610000,380000,670000,
+OMERC_TON,WGS 84 / Tonga oblique Mercator,shape,TON,+proj=omerc +lat_0=-18.6 +lonc=-174.5 +alpha=12.5 +gamma=12.5 +k_0=0.9998 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,180.9,-25.7,188.7,-14.1,-470000,-790000,350000,500000,20 islands; central line azimuth 12.5; islands within 189 km of the line
+LAEA_TUV,WGS 84 / Tuvalu LAEA,area,TUV,+proj=laea +lat_0=-7.8 +lon_0=178.2 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,172.7,-13.3,183.3,-3.9,-610000,-610000,560000,430000,
+LAEA_VUT,WGS 84 / Vanuatu LAEA,area,VUT,+proj=laea +lat_0=-16.6 +lon_0=168.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,163.3,-21.7,173.7,-12.2,-560000,-560000,540000,480000,
+LAEA_WLF,WGS 84 / Wallis and Futuna LAEA,area,WLF,+proj=laea +lat_0=-12.8 +lon_0=-176.9 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,179.5,-16,185.8,-9.8,-390000,-350000,290000,330000,
+LAEA_WSM,WGS 84 / Samoa LAEA,area,WSM,+proj=laea +lat_0=-13.3 +lon_0=-172.7 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs,185.4,-15.9,189.5,-10.9,-200000,-290000,240000,260000,
