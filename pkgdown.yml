@@ -1,0 +1,16 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/across-180: across-180.html
+  articles/areas: areas.html
+  articles/bathymetry: bathymetry.html
+  articles/digital-earth-pacific: digital-earth-pacific.html
+  articles/island-projections: island-projections.html
+  articles/land: land.html
+  articles/ocean-atmosphere: ocean-atmosphere.html
+  articles/pacific-approach: pacific-approach.html
+last_built: 2026-12-07T22:24Z
+urls:
+  reference: https://hypertidy.github.io/pacgrid/reference
+  article: https://hypertidy.github.io/pacgrid/articles
