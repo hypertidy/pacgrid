@@ -70,4 +70,4 @@ pac_warp <- function(dsn, grid, res = NULL, extent = NULL, resampling = "bilinea
   dest
 }
 
-fmt_num <- function(x) formatC(x, digits = 15, format = "g")
+fmt_num <- function(x) trimws(formatC(x, digits = 15, format = "g"))
