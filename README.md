@@ -10,11 +10,11 @@ same way. It holds no data and reads none; GDAL puts pixels onto a grid.
 
 | File | What it is |
 |---|---|
-| `inst/crs/PACGRID_*.json` | 42 projections as PROJJSON, under a `PACGRID` authority |
+| `inst/crs/PACGRID_*.json` | 45 projections as PROJJSON, under a `PACGRID` authority |
 | `inst/proj/pacgrid.sql` | rows for a PROJ auxiliary database, so `PACGRID:` names resolve in PROJ, GDAL and pyproj |
 | `inst/extdata/pacgrid-grids.json` | named grids: CRS, extent, resolution; the DEP tiling |
 | `inst/extdata/pacgrid-crs.csv` | the projections as a table, with PROJ strings |
-| `inst/extdata/pacgrid-regions.csv` | Digital Earth Pacific countries and territories, the Kiribati island groups, and the outer Pacific islands (Hawaii, the US remote islands, Norfolk, Easter Island, Clipperton, Galapagos), keyed to Marine Regions EEZ MRGIDs |
+| `inst/extdata/pacgrid-regions.csv` | regions with grouping labels (DEP member, Oceania, subregion, island or continental), keyed to Marine Regions EEZ MRGIDs; defined in `data-raw/regions-input.csv` |
 | `inst/tms/PacificLAEABasin.json` | OGC TileMatrixSet 2.0 for web maps of the whole basin |
 
 ## Grids
@@ -22,11 +22,33 @@ same way. It holds no data and reads none; GDAL puts pixels onto a grid.
 | Grid | CRS | Use |
 |---|---|---|
 | `dep_3832` | EPSG:3832, 96 km tiles from (-3,000,000, -4,000,000) | joining and caching Digital Earth Pacific products, which are stored on it |
-| `lonlat_basin` | longitude and latitude, 125 E to 275 E (85 W), 35 S to 35 N (`+lon_wrap=180`) | interchange with lon/lat products such as OISST and ocean models |
-| `laea_basin` | `PACGRID:LAEA_BASIN`, Lambert azimuthal equal-area at 5 S, 180 | basin-wide maps and areas |
+| `lonlat_basin` | longitude and latitude, the physical Pacific: 120 E to 290 E (70 W), 60 S to 60 N (`+lon_wrap=180`) | interchange with lon/lat products such as OISST and ocean models |
+| `laea_basin` | `PACGRID:LAEA_BASIN`, Lambert azimuthal equal-area at 5 S, 180, over the same physical box | basin-wide maps and areas |
+| `laea_oceania` | `PACGRID:LAEA_BASIN`, extent of the default region set | maps of Oceania |
 | `laea_<region>` | `PACGRID:LAEA_<region>`, centred on each EEZ | areas per country or territory |
-| `omerc_<region>` | `PACGRID:OMERC_<region>`, along each island chain | shape and distance within Tonga, Hawaii and the Gilbert, Phoenix and Line Islands |
+| `omerc_<region>` | `PACGRID:OMERC_<region>`, along each island chain | shape and distance within Tonga, Hawaii, New Zealand and the Gilbert, Phoenix and Line Islands |
 | `stere_fji` | `PACGRID:STERE_FJI`, oblique stereographic centred on Fiji | shape and distance within Fiji |
+
+## Which Pacific
+
+The Pacific has no single boundary, so pacgrid separates the ocean from the
+regions in it.
+
+* The basin grids are physical: `lonlat_basin` and `laea_basin` cover the
+  ocean from 120 E to 70 W and 60 S to 60 N, with no judgement about who is
+  in.
+* Regions are a labelled list, not a line. Each row says whether it is a
+  Digital Earth Pacific country or territory (`dep`), whether it is in
+  Oceania (`oceania`), its subregion (Melanesia, Micronesia, Polynesia), and
+  whether it is `island` or `continental`. "Pacific" is whatever set you
+  filter to.
+* The default set, `pac_regions()`, is Oceania in the cultural sense:
+  Melanesia, Micronesia and Polynesia, with Hawaii, Easter Island and New
+  Zealand as the corners of Polynesia. Norfolk Island, Clipperton, the
+  Galapagos and Australia have rows with labels that keep them out of the
+  default; `pac_regions("all")` includes them.
+* Adding a region is one row in `data-raw/regions-input.csv` and a rebuild;
+  it gets its equal-area projection and grid, and a conformal one if asked.
 
 ## R
 
@@ -34,6 +56,7 @@ same way. It holds no data and reads none; GDAL puts pixels onto a grid.
 # remotes::install_github("hypertidy/pacgrid")
 library(pacgrid)
 
+pac_regions()                               # Oceania; pac_regions("all") for every row
 pac_grids()
 g <- pac_grid("laea_fji", res = 500)        # CRS, extent, resolution, dimension
 
@@ -94,7 +117,7 @@ EPSG:3832 is a Mercator projection. That makes it a good tiling for the
 whole region, and areas measured on it are larger than on the ground by
 `pac_mercator_area_scale(lat)`, about `1 / cos(lat)^2`: 1.03 at 10 degrees,
 1.13 at 20, 1.28 at 28 (the southern edge of the DEP tiles), 1.31 at Norfolk
-Island. An equal-area
+Island, and close to 2 for New Zealand's EEZ. An equal-area
 projection has a factor of exactly 1 everywhere.
 
 EEZ areas measured on each projection, as a ratio to the geodesic area of the
@@ -124,16 +147,18 @@ same polygons (Marine Regions EEZ v12; `tools/area_error.py`):
 | Vanuatu | -16.6 | 625,850 | 1.090 | 1.0000 | 1.0000 |
 | Wallis and Futuna | -12.7 | 250,614 | 1.052 | 1.0000 | 1.0000 |
 | Samoa | -13.3 | 130,480 | 1.056 | 1.0000 | 1.0000 |
+| New Zealand | -41.9 | 4,104,551 | 1.909 | 1.0000 | 1.0000 |
 | Hawaii | 23.9 | 2,474,715 | 1.204 | 1.0000 | 1.0000 |
+| Easter Island | -26.8 | 729,763 | 1.256 | 1.0000 | 1.0000 |
 | Johnston Atoll | 16.7 | 442,443 | 1.091 | 1.0000 | 1.0000 |
 | Palmyra Atoll and Kingman Reef | 6.7 | 353,670 | 1.015 | 1.0000 | 0.9998 |
 | Jarvis Island | -0.9 | 323,186 | 1.001 | 0.9999 | 0.9997 |
 | Howland and Baker Islands | 0.8 | 434,894 | 1.001 | 1.0000 | 1.0000 |
 | Wake Island | 19.5 | 406,970 | 1.126 | 1.0000 | 1.0004 |
 | Norfolk Island | -29.1 | 430,600 | 1.309 | 1.0000 | 1.0002 |
-| Easter Island | -26.8 | 729,763 | 1.256 | 1.0000 | 1.0000 |
 | Clipperton Island | 10.3 | 435,657 | 1.034 | 1.0000 | 1.0000 |
 | Galapagos Islands | -0.1 | 841,438 | 1.002 | 1.0000 | 0.9999 |
+| Australia | -26.8 | 6,873,830 | 1.321 | 1.0000 | 1.0000 |
 
 The equal-area columns differ from 1 by at most 0.04 percent, the basin LAEA
 included even at the Galapagos, 90 degrees from its centre; and that
@@ -159,6 +184,7 @@ over the EEZ boundary):
 | Kiribati, Line Islands | 2.0% | 0.19% | 0.03% | `PACGRID:OMERC_KIR_LIN` |
 | Tonga | 8.1% | 0.07% | 0.03% | `PACGRID:OMERC_TON` |
 | Hawaii | 13.6% | 0.41% | 0.01% | `PACGRID:OMERC_USA_HAW` |
+| New Zealand (North, South and Stewart Islands) | 47.1% | 0.19% | 0.07% | `PACGRID:OMERC_NZL` |
 
 The LAEA column is the larger of its two scales: an equal-area projection
 stretches one way as much as it shrinks the other, so shapes change slightly.

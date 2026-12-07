@@ -35,13 +35,17 @@ A grid is a CRS, an extent and a resolution. The definitions live in
 \itemize{
 \item \code{dep_3832}: the Digital Earth Pacific join grid, EPSG:3832 with the
 dep-tools 96 km tiling (see \code{\link[=pac_tiles]{pac_tiles()}}).
-\item \code{lonlat_basin}: longitude and latitude from 125 E to 275 E (85 W;
-longitudes past 180, \code{+lon_wrap=180}), 35 S to 35 N.
-\item \code{laea_basin}: Lambert azimuthal equal-area centred at 5 S, 180.
+\item \code{lonlat_basin}: the physical Pacific in longitude and latitude, 120 E
+to 290 E (70 W; longitudes past 180, \code{+lon_wrap=180}), 60 S to 60 N.
+\item \code{laea_basin}: the same ocean on the Lambert azimuthal equal-area centred
+at 5 S, 180.
+\item \code{laea_oceania}: the default region set (Melanesia, Micronesia,
+Polynesia; see \code{\link[=pac_regions]{pac_regions()}}) on the same projection.
 \item \verb{laea_<region>}: equal-area per country or territory, centred on its
 EEZ, extent covering the EEZ.
 \item \verb{omerc_<region>}: oblique Mercator along an island chain's axis (Tonga,
-and the Gilbert, Phoenix and Line groups of Kiribati).
+Hawaii, New Zealand, and the Gilbert, Phoenix and Line groups of
+Kiribati).
 \item \code{stere_fji}: oblique stereographic centred on Fiji, whose islands
 spread about equally in every direction.
 }

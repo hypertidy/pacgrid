@@ -1,6 +1,8 @@
 """Derive pacgrid region attributes and projection parameters.
 
 Inputs
+  --regions data-raw/regions-input.csv, one row per region (see
+            data-raw/regions-input.md)
   --eez     Marine Regions EEZ v12 polygons (any OGR-readable file converted
             to GeoJSON, fields MRGID, ISO_Ter1, Sovereign1, Pol_type, GeoName).
   --islands one or more GeoJSON files of island polygons (Natural Earth
@@ -9,6 +11,7 @@ Inputs
 Outputs
   inst/extdata/pacgrid-regions.csv  one row per region
   inst/extdata/pacgrid-crs.csv      one row per PACGRID projection
+  data-raw/derived-grids.json       extra grids for build_crs.py (laea_oceania)
 
 Everything numeric is rounded so the published definitions are short and
 stable: centres to 0.1 degree, azimuths to 0.5 degree, scale factors to
@@ -33,56 +36,9 @@ from pyproj import Geod, Transformer
 R_MEAN = 6371008.8
 SNAP = 10000.0
 
-# Regions: the Digital Earth Pacific countries and territories (dep-tools
-# COUNTRIES_AND_CODES), the Kiribati island groups, and the outer Pacific
-# islands beyond DEP. Marine Regions EEZ v12 MRGIDs (200 NM zones, and the
-# Wake Island zone, which Marine Regions lists as an overlapping claim).
-# Continental EEZs and Japan are left out.
-REGIONS = [
-    # region, name, iso3, parent, dep, mrgids
-    ("ASM", "American Samoa", "ASM", "", True, [8444]),
-    ("COK", "Cook Islands", "COK", "", True, [8446]),
-    ("FJI", "Fiji", "FJI", "", True, [8325]),
-    ("FSM", "Federated States of Micronesia", "FSM", "", True, [8316]),
-    ("GUM", "Guam", "GUM", "", True, [48957]),
-    ("KIR", "Kiribati", "KIR", "", True, [8488, 8450, 8441]),
-    ("KIR_GIL", "Kiribati, Gilbert Islands", "KIR", "KIR", True, [8488]),
-    ("KIR_PHX", "Kiribati, Phoenix Islands", "KIR", "KIR", True, [8450]),
-    ("KIR_LIN", "Kiribati, Line Islands", "KIR", "KIR", True, [8441]),
-    ("MHL", "Marshall Islands", "MHL", "", True, [8318]),
-    ("MNP", "Northern Mariana Islands", "MNP", "", True, [48980]),
-    ("NCL", "New Caledonia", "NCL", "", True, [8312]),
-    ("NIU", "Niue", "NIU", "", True, [8447]),
-    ("NRU", "Nauru", "NRU", "", True, [8317]),
-    ("PCN", "Pitcairn Islands", "PCN", "", True, [8439]),
-    ("PLW", "Palau", "PLW", "", True, [8315]),
-    ("PNG", "Papua New Guinea", "PNG", "", True, [8324]),
-    ("PYF", "French Polynesia", "PYF", "", True, [8440]),
-    ("SLB", "Solomon Islands", "SLB", "", True, [8314]),
-    ("TKL", "Tokelau", "TKL", "", True, [8449]),
-    ("TON", "Tonga", "TON", "", True, [8448]),
-    ("TUV", "Tuvalu", "TUV", "", True, [8326]),
-    ("VUT", "Vanuatu", "VUT", "", True, [8313]),
-    ("WLF", "Wallis and Futuna", "WLF", "", True, [8454]),
-    ("WSM", "Samoa", "WSM", "", True, [8445]),
-    # outer Pacific
-    ("USA_HAW", "Hawaii", "USA", "", False, [8453]),
-    ("UMI_JNS", "Johnston Atoll", "UMI", "", False, [8452]),
-    ("UMI_PLM", "Palmyra Atoll and Kingman Reef", "UMI", "", False, [8443]),
-    ("UMI_JRV", "Jarvis Island", "UMI", "", False, [8442]),
-    ("UMI_HWB", "Howland and Baker Islands", "UMI", "", False, [8451]),
-    ("UMI_WAK", "Wake Island", "UMI", "", False, [8319]),
-    ("NFK", "Norfolk Island", "NFK", "", False, [8310]),
-    ("CHL_EAS", "Easter Island", "CHL", "", False, [21787]),
-    ("CPT", "Clipperton Island", "CPT", "", False, [8401]),
-    ("ECU_GAL", "Galapagos Islands", "ECU", "", False, [8403]),
-]
-
-# Island groups that get a conformal projection of their own, first round:
-# an oblique Mercator along elongated chains, an oblique stereographic where
-# the islands spread about equally in every direction (Fiji).
-OMERC = ["TON", "KIR_GIL", "KIR_PHX", "KIR_LIN", "USA_HAW"]
-STERE = ["FJI"]
+# The physical Pacific: the basin grid and LAEA_BASIN area of use cover the
+# ocean edge to edge, with no judgement about membership (longitude 0..360).
+BASIN_BOX = (120.0, -60.0, 290.0, 60.0)
 
 BASIN = "+proj=laea +lat_0=-5 +lon_0=180 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
 
@@ -125,6 +81,7 @@ def snapped_bounds(geom):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--regions", default="data-raw/regions-input.csv")
     ap.add_argument("--eez", required=True)
     ap.add_argument("--islands", nargs="+", required=True)
     ap.add_argument("--out", default="inst/extdata")
@@ -145,16 +102,18 @@ def main():
     regions, crs = [], []
     crs.append(dict(code="LAEA_BASIN", name="WGS 84 / Pacific basin LAEA",
                     kind="area", proj=BASIN, region="BASIN"))
-    basin_parts = []
+    oceania_parts = []
 
-    for region, name, iso3, parent, dep, ids in REGIONS:
+    for row in csv.DictReader(open(a.regions)):
+        region, name, iso3, parent = row["region"], row["name"], row["iso3"], row["parent"]
+        ids = [int(i) for i in row["mrgid"].split(";")]
         # EEZ polygons are split at 180 in lon/lat; unite them in the basin
         # LAEA where they are whole, and take the centroid there.
         parts = [eez[i][1] for i in ids]
         sov = eez[ids[0]][0]["Sovereign1"]
         gb = unary_union([project(p, BASIN).buffer(0) for p in parts])
-        if not parent:
-            basin_parts.append(gb)
+        if not parent and row["oceania"] == "TRUE":
+            oceania_parts.append(gb)
         c = gb.centroid
         inv = Transformer.from_crs(BASIN, "EPSG:4326", always_xy=True)
         clon, clat = inv.transform(c.x, c.y)
@@ -177,18 +136,35 @@ def main():
                         kind="area", proj=p_area, region=region))
         shape_code = f"LAEA_{region}"
 
-        if region in OMERC or region in STERE:
+        if row["conformal"] in ("omerc", "stere"):
             # EEZs exclude land, so fill their holes before looking for islands
             filled = [shapely.Polygon(q.exterior) for p in parts
                       for q in getattr(p, "geoms", [p])]
             hits = [land[i] for i in tree.query(unary_union(filled))]
             pts = []
+            pieces = []
             for h in hits:
                 for p in filled:
                     if h.intersects(p):
-                        q = h.intersection(p).representative_point()
-                        pts.append((q.x % 360.0, q.y))
+                        q = h.intersection(p)
+                        r = q.representative_point()
+                        pts.append((r.x % 360.0, r.y))
+                        pieces.append(q)
             pts = np.array(pts)
+            if row.get("fit") == "area":
+                # a group dominated by large islands (New Zealand): fit to the
+                # coastlines of the largest islands, up to 98 percent of the land,
+                # so that small outliers do not set the line or the scale
+                areas = np.array([q.area for q in pieces])
+                order = np.argsort(-areas)
+                frac = np.cumsum(areas[order]) / areas.sum()
+                keep = order[: int(np.searchsorted(frac, 0.98)) + 1]
+                xy = []
+                for k in keep:
+                    for poly in getattr(pieces[k], "geoms", [pieces[k]]):
+                        if poly.geom_type == "Polygon":
+                            xy.extend(poly.exterior.coords)
+                pts = np.array([(x % 360.0, y) for x, y in xy])
             loc = Transformer.from_crs("EPSG:4326", laea(clat, clon), always_xy=True)
             x, y = loc.transform(pts[:, 0], pts[:, 1])
             P = np.c_[x, y]
@@ -197,7 +173,7 @@ def main():
                                               always_xy=True).transform(*P.mean(axis=0))
             mlon, mlat = round(mlon % 360.0, 1), round(mlat, 1)
 
-        if region in STERE:
+        if row["conformal"] == "stere":
             # centred on the islands' mean position; stereographic scale grows
             # as k0 (1 + d^2 / (4 R^2)) with distance d from the centre, so
             # k0 = 1 - d^2 / (8 R^2) balances it over the islands
@@ -211,7 +187,7 @@ def main():
                             note=f"{len(pts)} islands; islands within {dmax / 1e3:.0f} km "
                                  "of the centre"))
 
-        if region in OMERC:
+        if row["conformal"] == "omerc":
             w, v = np.linalg.eigh(np.cov(P0.T))
             major = v[:, 1]
             # azimuth of the central line in (-90, 90], so that gamma = alpha
@@ -229,11 +205,12 @@ def main():
             crs.append(dict(code=shape_code, name=f"WGS 84 / {name} oblique Mercator",
                             kind="shape", proj=omerc(olat, olon, alpha, k0),
                             region=region,
-                            note=f"{len(pts)} islands; central line azimuth {fmt(alpha, 1)}; "
-                                 f"islands within {dmax / 1e3:.0f} km of the line"))
+                            note=f"{len(pts)} {'coastline points' if row.get('fit') == 'area' else 'islands'}; central line azimuth {fmt(alpha, 1)}; "
+                                 f"all within {dmax / 1e3:.0f} km of the line"))
 
         regions.append(dict(region=region, name=name, iso3=iso3, parent=parent,
-                            dep=str(dep).upper(), sovereign=sov, mrgid=";".join(str(i) for i in ids),
+                            dep=row["dep"], oceania=row["oceania"],
+                            subregion=row["subregion"], kind=row["kind"], sovereign=sov, mrgid=";".join(str(i) for i in ids),
                             lon=fmt(clon, 1), lat=fmt(clat, 1),
                             west=fmt(west, 1), south=fmt(south, 1),
                             east=fmt(east, 1), north=fmt(north, 1),
@@ -243,11 +220,17 @@ def main():
 
     # grid extents: each region's EEZ in each of its projections
     byregion = {r["region"]: r for r in regions}
-    allparts = unary_union(basin_parts)
     for c in crs:
         if c["region"] == "BASIN":
-            ext = snapped_bounds(allparts)
-            c.update(west=125, south=-35, east=275, north=35)
+            # the physical box, densified, in the basin LAEA
+            w0, s0, e0, n0 = BASIN_BOX
+            lon = np.r_[np.linspace(w0, e0, 341), np.full(241, e0),
+                        np.linspace(e0, w0, 341), np.full(241, w0)]
+            lat = np.r_[np.full(341, s0), np.linspace(s0, n0, 241),
+                        np.full(341, n0), np.linspace(n0, s0, 241)]
+            t = Transformer.from_crs("EPSG:4326", BASIN, always_xy=True)
+            ext = snapped_bounds(shapely.Polygon(np.c_[t.transform(lon, lat)]))
+            c.update(west=w0, south=s0, east=e0, north=n0)
         else:
             ids = [int(i) for i in byregion[c["region"]]["mrgid"].split(";")]
             g = unary_union([project(eez[i][1], c["proj"]).buffer(0) for i in ids])
@@ -256,6 +239,11 @@ def main():
             c.update(west=r["west"], south=r["south"], east=r["east"], north=r["north"])
         c.update(xmin=int(ext[0]), ymin=int(ext[1]), xmax=int(ext[2]), ymax=int(ext[3]))
         c.setdefault("note", "")
+
+    oce = snapped_bounds(unary_union(oceania_parts))
+    with open("data-raw/derived-grids.json", "w") as fh:
+        json.dump({"laea_oceania": [int(v) for v in oce]}, fh)
+        fh.write("\n")
 
     with open(f"{a.out}/pacgrid-regions.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(regions[0].keys()), lineterminator="\n")

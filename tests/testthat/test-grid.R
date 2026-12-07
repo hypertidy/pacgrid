@@ -29,6 +29,14 @@ test_that("the lon/lat basin grid runs past 180", {
   g <- pac_grid("lonlat_basin")
   expect_match(g$crs, "+lon_wrap=180", fixed = TRUE)
   expect_true(g$extent[1] < 180 && g$extent[3] > 180)
+  expect_equal(g$extent, c(120, -60, 290, 60))
+})
+
+test_that("the Oceania grid sits inside the physical basin grid", {
+  b <- pac_grid("laea_basin"); o <- pac_grid("laea_oceania")
+  expect_identical(b$crs, o$crs)
+  expect_true(o$extent[1] >= b$extent[1] && o$extent[2] >= b$extent[2] &&
+              o$extent[3] <= b$extent[3] && o$extent[4] <= b$extent[4])
 })
 
 test_that("the DEP grid matches dep-tools", {

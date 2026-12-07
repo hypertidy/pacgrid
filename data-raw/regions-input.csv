@@ -1,0 +1,38 @@
+region,name,iso3,parent,dep,oceania,subregion,kind,conformal,fit,mrgid
+ASM,American Samoa,ASM,,TRUE,TRUE,Polynesia,island,,,8444
+COK,Cook Islands,COK,,TRUE,TRUE,Polynesia,island,,,8446
+FJI,Fiji,FJI,,TRUE,TRUE,Melanesia,island,stere,islands,8325
+FSM,Federated States of Micronesia,FSM,,TRUE,TRUE,Micronesia,island,,,8316
+GUM,Guam,GUM,,TRUE,TRUE,Micronesia,island,,,48957
+KIR,Kiribati,KIR,,TRUE,TRUE,Micronesia,island,,,8488;8450;8441
+KIR_GIL,"Kiribati, Gilbert Islands",KIR,KIR,TRUE,TRUE,Micronesia,island,omerc,islands,8488
+KIR_PHX,"Kiribati, Phoenix Islands",KIR,KIR,TRUE,TRUE,Micronesia,island,omerc,islands,8450
+KIR_LIN,"Kiribati, Line Islands",KIR,KIR,TRUE,TRUE,Micronesia,island,omerc,islands,8441
+MHL,Marshall Islands,MHL,,TRUE,TRUE,Micronesia,island,,,8318
+MNP,Northern Mariana Islands,MNP,,TRUE,TRUE,Micronesia,island,,,48980
+NCL,New Caledonia,NCL,,TRUE,TRUE,Melanesia,island,,,8312
+NIU,Niue,NIU,,TRUE,TRUE,Polynesia,island,,,8447
+NRU,Nauru,NRU,,TRUE,TRUE,Micronesia,island,,,8317
+PCN,Pitcairn Islands,PCN,,TRUE,TRUE,Polynesia,island,,,8439
+PLW,Palau,PLW,,TRUE,TRUE,Micronesia,island,,,8315
+PNG,Papua New Guinea,PNG,,TRUE,TRUE,Melanesia,island,,,8324
+PYF,French Polynesia,PYF,,TRUE,TRUE,Polynesia,island,,,8440
+SLB,Solomon Islands,SLB,,TRUE,TRUE,Melanesia,island,,,8314
+TKL,Tokelau,TKL,,TRUE,TRUE,Polynesia,island,,,8449
+TON,Tonga,TON,,TRUE,TRUE,Polynesia,island,omerc,islands,8448
+TUV,Tuvalu,TUV,,TRUE,TRUE,Polynesia,island,,,8326
+VUT,Vanuatu,VUT,,TRUE,TRUE,Melanesia,island,,,8313
+WLF,Wallis and Futuna,WLF,,TRUE,TRUE,Polynesia,island,,,8454
+WSM,Samoa,WSM,,TRUE,TRUE,Polynesia,island,,,8445
+NZL,New Zealand,NZL,,FALSE,TRUE,Polynesia,island,omerc,area,8455
+USA_HAW,Hawaii,USA,,FALSE,TRUE,Polynesia,island,omerc,islands,8453
+CHL_EAS,Easter Island,CHL,,FALSE,TRUE,Polynesia,island,,,21787
+UMI_JNS,Johnston Atoll,UMI,,FALSE,TRUE,Micronesia,island,,,8452
+UMI_PLM,Palmyra Atoll and Kingman Reef,UMI,,FALSE,TRUE,Micronesia,island,,,8443
+UMI_JRV,Jarvis Island,UMI,,FALSE,TRUE,Micronesia,island,,,8442
+UMI_HWB,Howland and Baker Islands,UMI,,FALSE,TRUE,Micronesia,island,,,8451
+UMI_WAK,Wake Island,UMI,,FALSE,TRUE,Micronesia,island,,,8319
+NFK,Norfolk Island,NFK,,FALSE,FALSE,,island,,,8310
+CPT,Clipperton Island,CPT,,FALSE,FALSE,,island,,,8401
+ECU_GAL,Galapagos Islands,ECU,,FALSE,FALSE,,island,,,8403
+AUS,Australia,AUS,,FALSE,FALSE,,continental,,,8323

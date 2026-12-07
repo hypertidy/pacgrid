@@ -34,7 +34,7 @@ def lon180(lon):
 
 def area_name(row):
     if row["region"] == "BASIN":
-        return "Pacific basin, 125 E to 85 W, 35 S to 35 N."
+        return "Pacific Ocean, 120 E to 70 W, 60 S to 60 N."
     nm = row["name"].replace("WGS 84 / ", "")
     for suffix in (" LAEA", " oblique Mercator", " stereographic"):
         nm = nm.replace(suffix, "")
@@ -161,17 +161,32 @@ def main():
     lonlat = {
         "name": "lonlat_basin",
         "crs": "+proj=longlat +datum=WGS84 +lon_wrap=180 +no_defs +type=crs",
-        "extent": [125, -35, 275, 35],
+        "extent": [120, -60, 290, 60],
         "resolution": [0.05, 0.05],
         "region": "BASIN",
         "kind": "interchange",
         "note": "Longitudes run past 180; GDAL reads both halves of a -180..180 "
                 "source in one warp when the target CRS has +lon_wrap=180",
     }
+    oce = json.load(open("data-raw/derived-grids.json"))["laea_oceania"]
+    oceania = {
+        "name": "laea_oceania",
+        "crs": f"{AUTH}:LAEA_BASIN",
+        "crs_file": f"crs/{AUTH}_LAEA_BASIN.json",
+        "crs_proj": next(r["proj"] for r in rows if r["code"] == "LAEA_BASIN"),
+        "extent": oce,
+        "resolution": [5000, 5000],
+        "region": "OCEANIA",
+        "kind": "area",
+        "note": "The default region set (pac_regions()): the EEZs of Melanesia, "
+                "Micronesia and Polynesia, on the basin LAEA",
+    }
     grids = [dep, lonlat] + grids
+    grids.insert([g["name"] for g in grids].index("laea_basin") + 1, oceania)
     for g in grids:
         if g["name"] == "laea_basin":
             g["resolution"] = [5000, 5000]
+            g["note"] = "The physical Pacific, 120 E to 70 W, 60 S to 60 N"
     with open("inst/extdata/pacgrid-grids.json", "w") as fh:
         json.dump({"pacgrid_grids": "0.1", "grids": grids}, fh, indent=1)
         fh.write("\n")

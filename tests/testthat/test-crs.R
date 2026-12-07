@@ -1,6 +1,6 @@
 test_that("every PACGRID CRS has a PROJJSON file with its id", {
   crs <- pac_crs_list()
-  expect_true(nrow(crs) >= 31)
+  expect_true(nrow(crs) >= 45)
   expect_false(anyDuplicated(crs$code) > 0)
   expect_true(all(crs$kind %in% c("area", "shape")))
   for (code in crs$code) {
@@ -25,10 +25,10 @@ test_that("pac_crs accepts codes with or without the authority", {
 test_that("island-group conformal projections; oblique Mercators north-up", {
   crs <- pac_crs_list()
   sh <- crs[crs$kind == "shape", ]
-  expect_setequal(sh$region, c("FJI", "TON", "KIR_GIL", "KIR_PHX", "KIR_LIN", "USA_HAW"))
+  expect_setequal(sh$region, c("FJI", "TON", "KIR_GIL", "KIR_PHX", "KIR_LIN", "USA_HAW", "NZL"))
   expect_identical(sh$code[sh$region == "FJI"], "STERE_FJI")
   om <- sh[startsWith(sh$code, "OMERC_"), ]
-  expect_equal(nrow(om), 5)
+  expect_equal(nrow(om), 6)
   alpha <- as.numeric(sub(".*\\+alpha=([-0-9.]+).*", "\\1", om$proj))
   gamma <- as.numeric(sub(".*\\+gamma=([-0-9.]+).*", "\\1", om$proj))
   expect_true(all(alpha > -90 & alpha <= 90))

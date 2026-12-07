@@ -7,7 +7,7 @@
 pac_eez_dsn(region, layer = c("eez", "eez_land"))
 }
 \arguments{
-\item{region}{region codes from \code{\link[=pac_regions]{pac_regions()}}.}
+\item{region}{region codes from \code{\link[=pac_regions]{pac_regions()}} (any set).}
 
 \item{layer}{the Marine Regions WFS layer: \code{"eez"} (sea only, the default,
 as used for the region table) or \code{"eez_land"} (EEZ united with land).}

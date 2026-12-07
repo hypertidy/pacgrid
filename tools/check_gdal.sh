@@ -41,9 +41,9 @@ gdal_translate -q -a_srs EPSG:4326 -ot Float32 lon.asc lon.tif
 val() { gdallocationinfo -valonly -geoloc "$1" "$2" "$3" | head -1; }
 near() { awk -v a="$1" -v b="$2" -v t="$3" 'BEGIN { d = a - b; if (d < 0) d = -d; exit !(d <= t) }'; }
 
-# 1. lon/lat basin grid, 125 E to 275 E
+# 1. lon/lat basin grid, 120 E to 290 E
 gdalwarp -q -overwrite -t_srs "+proj=longlat +datum=WGS84 +lon_wrap=180 +type=crs" \
-  -te 125 -35 275 35 -tr 0.5 0.5 -r near lon.tif basin_ll.tif
+  -te 120 -60 290 60 -tr 0.5 0.5 -r near lon.tif basin_ll.tif
 v_w=$(val basin_ll.tif 175.25 -5.25); v_e=$(val basin_ll.tif 185.25 -5.25)
 near "$v_w" 175.5 0.01 || fail "lon_wrap grid west of 180: got $v_w"
 near "$v_e" -174.5 0.01 || fail "lon_wrap grid east of 180: got $v_e"

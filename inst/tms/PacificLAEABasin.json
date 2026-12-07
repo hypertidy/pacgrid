@@ -170,12 +170,12 @@
     ]
    },
    "scope": "Area statistics and maps.",
-   "area": "Pacific basin, 125 E to 85 W, 35 S to 35 N.",
+   "area": "Pacific Ocean, 120 E to 70 W, 60 S to 60 N.",
    "bbox": {
-    "south_latitude": -35.0,
-    "west_longitude": 125.0,
-    "north_latitude": 35.0,
-    "east_longitude": -85.0
+    "south_latitude": -60.0,
+    "west_longitude": 120.0,
+    "north_latitude": 60.0,
+    "east_longitude": -70.0
    },
    "id": {
     "authority": "PACGRID",
@@ -363,12 +363,12 @@
      ]
     },
     "scope": "Area statistics and maps.",
-    "area": "Pacific basin, 125 E to 85 W, 35 S to 35 N.",
+    "area": "Pacific Ocean, 120 E to 70 W, 60 S to 60 N.",
     "bbox": {
-     "south_latitude": -35.0,
-     "west_longitude": 125.0,
-     "north_latitude": 35.0,
-     "east_longitude": -85.0
+     "south_latitude": -60.0,
+     "west_longitude": 120.0,
+     "north_latitude": 60.0,
+     "east_longitude": -70.0
     },
     "id": {
      "authority": "PACGRID",

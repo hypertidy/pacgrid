@@ -1,24 +1,35 @@
-test_that("regions cover the DEP countries, the Kiribati groups and the outer Pacific", {
-  r <- pac_regions()
+test_that("regions are a labelled list with Oceania as the default", {
+  all <- pac_regions("all")
   dep <- c("ASM", "COK", "FJI", "PYF", "GUM", "KIR", "MHL", "FSM", "NRU", "NCL",
            "NIU", "MNP", "PLW", "PNG", "PCN", "SLB", "WSM", "TKL", "TON", "TUV",
            "VUT", "WLF")
-  expect_setequal(r$region[r$parent == "" & r$dep], dep)
-  expect_true(all(c("USA_HAW", "UMI_WAK", "CHL_EAS", "ECU_GAL", "NFK") %in% r$region[!r$dep]))
-  expect_false(any(r$iso3 == "JPN"))
-  expect_setequal(r$region[r$parent == "KIR"], c("KIR_GIL", "KIR_PHX", "KIR_LIN"))
+  d <- pac_regions("dep")
+  expect_setequal(d$region[d$parent == ""], dep)
+  expect_setequal(all$region[all$parent == "KIR"], c("KIR_GIL", "KIR_PHX", "KIR_LIN"))
+  o <- pac_regions()
+  expect_identical(o, pac_regions("oceania"))
+  expect_true(all(o$oceania))
+  # the corners of Polynesia are in the default set
+  expect_true(all(c("USA_HAW", "CHL_EAS", "NZL") %in% o$region))
+  expect_setequal(unique(o$subregion), c("Melanesia", "Micronesia", "Polynesia"))
+  # grey cases have rows, outside the default
+  grey <- c("NFK", "CPT", "ECU_GAL", "AUS")
+  expect_true(all(grey %in% all$region))
+  expect_false(any(grey %in% o$region))
+  expect_identical(all$kind[all$region == "AUS"], "continental")
+  expect_false(any(all$iso3 == "JPN"))
   codes <- paste0("PACGRID:", pac_crs_list()$code)
-  expect_true(all(r$crs_area %in% codes))
-  expect_true(all(r$crs_shape %in% codes))
+  expect_true(all(all$crs_area %in% codes))
+  expect_true(all(all$crs_shape %in% codes))
 })
 
 test_that("centroids are right for EEZs split at 180", {
-  r <- pac_regions()
+  r <- pac_regions("all")
   fj <- r[r$region == "FJI", ]
   # Fiji's EEZ straddles 180; a centroid in plain -180..180 longitude lands
   # in the Indian Ocean
   expect_true(fj$lon > 170 && fj$lon < 185)
-  expect_true(all(r$lon > 125 & r$lon < 275))
+  expect_true(all(r$lon > 120 & r$lon < 290))
   expect_true(all(r$west < r$east))
 })
 

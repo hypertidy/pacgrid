@@ -21,7 +21,9 @@ test_that("lon/lat basin grid reads both halves (gdalwarp)", {
 
 test_that("projected grids are whole across 180 (gdalwarp)", {
   src <- lon_grid_asc()
-  for (grid in c("laea_basin", "laea_fji", "stere_fji", "laea_kir", "omerc_kir_gil", "laea_tuv")) {
+  # laea_basin is left out: the rectangle around the whole physical ocean
+  # reaches past the antipode at its corners, where there is nothing to read
+  for (grid in c("laea_oceania", "laea_fji", "stere_fji", "laea_kir", "omerc_kir_gil", "laea_tuv")) {
     g <- pac_grid(grid, res = 20000)
     dst <- run_warp_cli(src, g)
     info <- system2(gdal_cli("gdalinfo"), c("-stats", shQuote(dst)), stdout = TRUE)
@@ -29,7 +31,7 @@ test_that("projected grids are whole across 180 (gdalwarp)", {
     expect_true(any(grepl("STATISTICS_VALID_PERCENT=100", info)), info = grid)
     vals <- as.numeric(sub(".*STATISTICS_(MINIMUM|MAXIMUM)=", "",
                            grep("STATISTICS_(MINIMUM|MAXIMUM)=", info, value = TRUE)))
-    if (grid != "laea_basin") {
+    if (grid != "laea_oceania") {
       # the region straddles 180, so both signs of longitude are present
       expect_true(min(vals) < -170 && max(vals) > 170, info = grid)
     }

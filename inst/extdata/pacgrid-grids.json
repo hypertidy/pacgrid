@@ -31,10 +31,10 @@
    "name": "lonlat_basin",
    "crs": "+proj=longlat +datum=WGS84 +lon_wrap=180 +no_defs +type=crs",
    "extent": [
-    125,
-    -35,
-    275,
-    35
+    120,
+    -60,
+    290,
+    60
    ],
    "resolution": [
     0.05,
@@ -50,17 +50,37 @@
    "crs_file": "crs/PACGRID_LAEA_BASIN.json",
    "crs_proj": "+proj=laea +lat_0=-5 +lon_0=180 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
    "extent": [
-    -5440000,
-    -3800000,
-    9340000,
-    4010000
+    -6390000,
+    -8300000,
+    10460000,
+    8780000
    ],
    "resolution": [
     5000,
     5000
    ],
    "region": "BASIN",
-   "kind": "area"
+   "kind": "area",
+   "note": "The physical Pacific, 120 E to 70 W, 60 S to 60 N"
+  },
+  {
+   "name": "laea_oceania",
+   "crs": "PACGRID:LAEA_BASIN",
+   "crs_file": "crs/PACGRID_LAEA_BASIN.json",
+   "crs_proj": "+proj=laea +lat_0=-5 +lon_0=180 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -5440000,
+    -5490000,
+    7240000,
+    4010000
+   ],
+   "resolution": [
+    5000,
+    5000
+   ],
+   "region": "OCEANIA",
+   "kind": "area",
+   "note": "The default region set (pac_regions()): the EEZs of Melanesia, Micronesia and Polynesia, on the basin LAEA"
   },
   {
    "name": "laea_asm",
@@ -603,6 +623,42 @@
    "kind": "area"
   },
   {
+   "name": "laea_nzl",
+   "crs": "PACGRID:LAEA_NZL",
+   "crs_file": "crs/PACGRID_LAEA_NZL.json",
+   "crs_proj": "+proj=laea +lat_0=-41.9 +lon_0=175.7 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -1090000,
+    -1580000,
+    1050000,
+    1750000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "NZL",
+   "kind": "area"
+  },
+  {
+   "name": "omerc_nzl",
+   "crs": "PACGRID:OMERC_NZL",
+   "crs_file": "crs/PACGRID_OMERC_NZL.json",
+   "crs_proj": "+proj=omerc +lat_0=-40.3 +lonc=173.1 +alpha=24.5 +gamma=24.5 +k_0=0.9993 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -890000,
+    -1750000,
+    1270000,
+    1560000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "NZL",
+   "kind": "shape"
+  },
+  {
    "name": "laea_usa_haw",
    "crs": "PACGRID:LAEA_USA_HAW",
    "crs_file": "crs/PACGRID_LAEA_USA_HAW.json",
@@ -637,6 +693,24 @@
    ],
    "region": "USA_HAW",
    "kind": "shape"
+  },
+  {
+   "name": "laea_chl_eas",
+   "crs": "PACGRID:LAEA_CHL_EAS",
+   "crs_file": "crs/PACGRID_LAEA_CHL_EAS.json",
+   "crs_proj": "+proj=laea +lat_0=-26.8 +lon_0=-107.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -570000,
+    -420000,
+    590000,
+    410000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "CHL_EAS",
+   "kind": "area"
   },
   {
    "name": "laea_umi_jns",
@@ -747,24 +821,6 @@
    "kind": "area"
   },
   {
-   "name": "laea_chl_eas",
-   "crs": "PACGRID:LAEA_CHL_EAS",
-   "crs_file": "crs/PACGRID_LAEA_CHL_EAS.json",
-   "crs_proj": "+proj=laea +lat_0=-26.8 +lon_0=-107.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
-   "extent": [
-    -570000,
-    -420000,
-    590000,
-    410000
-   ],
-   "resolution": [
-    1000,
-    1000
-   ],
-   "region": "CHL_EAS",
-   "kind": "area"
-  },
-  {
    "name": "laea_cpt",
    "crs": "PACGRID:LAEA_CPT",
    "crs_file": "crs/PACGRID_LAEA_CPT.json",
@@ -798,6 +854,24 @@
     1000
    ],
    "region": "ECU_GAL",
+   "kind": "area"
+  },
+  {
+   "name": "laea_aus",
+   "crs": "PACGRID:LAEA_AUS",
+   "crs_file": "crs/PACGRID_LAEA_AUS.json",
+   "crs_proj": "+proj=laea +lat_0=-26.8 +lon_0=138.9 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+   "extent": [
+    -2940000,
+    -2280000,
+    2320000,
+    1970000
+   ],
+   "resolution": [
+    1000,
+    1000
+   ],
+   "region": "AUS",
    "kind": "area"
   }
  ]

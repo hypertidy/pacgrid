@@ -4,32 +4,44 @@
 \alias{pac_regions}
 \title{Pacific regions}
 \usage{
-pac_regions()
+pac_regions(set = c("oceania", "dep", "all"))
+}
+\arguments{
+\item{set}{which regions: \code{"oceania"} (the default), \code{"dep"} (Digital
+Earth Pacific countries and territories), or \code{"all"}.}
 }
 \value{
 A data frame.
 }
 \description{
-One row per Digital Earth Pacific country or territory, the three
-Kiribati island groups (with \code{parent = "KIR"}), and the outer Pacific
-islands beyond DEP (\code{dep = FALSE}): Hawaii, the US remote islands (Johnston,
-Palmyra and Kingman, Jarvis, Howland and Baker, Wake), Norfolk Island,
-Easter Island, Clipperton and the Galapagos. Continental EEZs and Japan
-are left out. Keyed to the Marine Regions EEZ by MRGID. Attributes only: the polygons come from Marine Regions
-itself (see \code{data-raw/regions_geoparquet.R}), so nothing here goes stale
-when Marine Regions updates.
+The Pacific has no single boundary, so regions are a labelled list rather
+than a line: each row carries grouping columns, and "Pacific" is whatever
+set you filter to. The default set is Oceania in the cultural sense,
+Melanesia, Micronesia and Polynesia, which takes in Hawaii, Easter Island
+and New Zealand as the corners of Polynesia. Other rows are kept with
+labels that leave them out of the default: Norfolk Island, Clipperton, the
+Galapagos and Australia. The basin grids (\code{lonlat_basin}, \code{laea_basin})
+cover the physical ocean and make no membership judgement at all.
 }
 \details{
-Columns: \code{region}, \code{name}, \code{iso3}, \code{parent}, \code{dep}, \code{sovereign}, \code{mrgid}
-(semicolon-separated where a region has several EEZ parts), \code{lon} and
-\code{lat} (the EEZ centroid, computed in the basin equal-area projection so
-that EEZs split at 180 come out right; longitude in 0..360), the EEZ
-bounds \code{west}, \code{south}, \code{east}, \code{north} (longitudes in 0..360, so east may
-exceed 180), \code{area_km2} (geodesic, from the Marine Regions v12 EEZ
-polygons), and the region's PACGRID projections for area
-(\code{crs_area}) and for shape and distance (\code{crs_shape}).
+Regions are defined in one table, \code{data-raw/regions-input.csv}; adding a
+region is one row there and a rebuild.
+
+Columns: \code{region}, \code{name}, \code{iso3}, \code{parent} (the whole, for the Kiribati
+island groups), \code{dep} (a Digital Earth Pacific country or territory),
+\code{oceania} (in the default set), \code{subregion} (Melanesia, Micronesia,
+Polynesia, or empty), \code{kind} (\code{island} or \code{continental}), \code{sovereign},
+\code{mrgid} (Marine Regions EEZ v12, semicolon-separated where a region has
+several parts), \code{lon} and \code{lat} (the EEZ centroid, computed in the basin
+equal-area projection so that EEZs split at 180 come out right; longitude
+in 0..360), the EEZ bounds \code{west}, \code{south}, \code{east}, \code{north} (longitudes in
+0..360, so east may exceed 180), \code{area_km2} (geodesic, of the EEZ), and the
+region's PACGRID projections for area (\code{crs_area}) and for shape and
+distance (\code{crs_shape}).
 }
 \examples{
 r <- pac_regions()
-r[r$region \%in\% c("FJI", "TON", "KIR_GIL"), c("region", "lon", "lat", "crs_shape")]
+table(r$subregion)
+setdiff(pac_regions("all")$region, r$region)
+r[r$region \%in\% c("FJI", "TON", "USA_HAW"), c("region", "lon", "lat", "crs_shape")]
 }

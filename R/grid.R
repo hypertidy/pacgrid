@@ -5,13 +5,17 @@
 #'
 #' * `dep_3832`: the Digital Earth Pacific join grid, EPSG:3832 with the
 #'   dep-tools 96 km tiling (see [pac_tiles()]).
-#' * `lonlat_basin`: longitude and latitude from 125 E to 275 E (85 W;
-#'   longitudes past 180, `+lon_wrap=180`), 35 S to 35 N.
-#' * `laea_basin`: Lambert azimuthal equal-area centred at 5 S, 180.
+#' * `lonlat_basin`: the physical Pacific in longitude and latitude, 120 E
+#'   to 290 E (70 W; longitudes past 180, `+lon_wrap=180`), 60 S to 60 N.
+#' * `laea_basin`: the same ocean on the Lambert azimuthal equal-area centred
+#'   at 5 S, 180.
+#' * `laea_oceania`: the default region set (Melanesia, Micronesia,
+#'   Polynesia; see [pac_regions()]) on the same projection.
 #' * `laea_<region>`: equal-area per country or territory, centred on its
 #'   EEZ, extent covering the EEZ.
 #' * `omerc_<region>`: oblique Mercator along an island chain's axis (Tonga,
-#'   and the Gilbert, Phoenix and Line groups of Kiribati).
+#'   Hawaii, New Zealand, and the Gilbert, Phoenix and Line groups of
+#'   Kiribati).
 #' * `stere_fji`: oblique stereographic centred on Fiji, whose islands
 #'   spread about equally in every direction.
 #'
