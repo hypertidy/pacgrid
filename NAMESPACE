@@ -2,6 +2,7 @@
 
 export(pac_crs)
 export(pac_crs_list)
+export(pac_distortion)
 export(pac_eez_dsn)
 export(pac_file)
 export(pac_grid)

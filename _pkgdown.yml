@@ -1,0 +1,48 @@
+url: https://hypertidy.github.io/pacgrid/
+
+template:
+  bootstrap: 5
+
+reference:
+  - title: Grids and tiles
+    contents:
+      - pac_grid
+      - pac_grids
+      - pac_tiles
+      - pac_tile_lonlat
+      - pac_warp
+      - pac_warp_args
+  - title: Projections
+    contents:
+      - pac_crs
+      - pac_crs_list
+      - pac_distortion
+      - pac_mercator_area_scale
+      - pac_proj_db
+      - pac_use_proj_db
+  - title: Regions
+    contents:
+      - pac_regions
+      - pac_eez_dsn
+  - title: Files
+    contents:
+      - pac_file
+
+articles:
+  - title: The approach
+    navbar: ~
+    contents:
+      - articles/pacific-approach
+      - articles/across-180
+      - articles/island-projections
+  - title: Sources
+    navbar: Sources
+    contents:
+      - articles/land
+      - articles/bathymetry
+      - articles/ocean-atmosphere
+      - articles/digital-earth-pacific
+  - title: Measuring
+    navbar: Measuring
+    contents:
+      - articles/areas
