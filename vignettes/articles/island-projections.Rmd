@@ -17,7 +17,8 @@ fits a projection for a group that pacgrid does not list.
 
 ```{r packages, message = FALSE}
 library(pacgrid)
-library(sf)
+library(gdalraster)
+library(wk)
 ```
 
 ## Equal-area or conformal
@@ -62,23 +63,34 @@ grp
 ## Where the islands are
 
 To measure a projection over a group, take the points that matter, which
-here are the islands. Natural Earth's land and minor islands, read in two
-boxes either side of 180, give one point per island:
+here are the islands. Natural Earth's land and minor islands, read with
+gdalraster's `GDALVector` and a spatial filter in two parts either side of
+180, give one point per island:
 
 ```{r islands}
 ne <- function(layer) {
   sprintf("/vsicurl/https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_%s.geojson", layer)
 }
-boxes <- c("POLYGON ((160 -55, 180 -55, 180 35, 160 35, 160 -55))",
-           "POLYGON ((-180 -55, -135 -55, -135 35, -180 35, -180 -55))")
-land <- do.call(rbind, lapply(c("land", "minor_islands"), function(layer)
-  do.call(rbind, lapply(boxes, function(b) read_sf(ne(layer), wkt_filter = b)["geometry"]))))
+filter <- "MULTIPOLYGON (((160 -55, 180 -55, 180 35, 160 35, 160 -55)),
+                         ((-180 -55, -135 -55, -135 35, -180 35, -180 -55)))"
+read_geom <- function(dsn, filter) {
+  lyr <- new(GDALVector, dsn)
+  on.exit(lyr$close())
+  lyr$setSpatialFilter(filter)
+  lyr$fetch(-1)$geom
+}
+land <- c(read_geom(ne("land"), filter), read_geom(ne("minor_islands"), filter))
 basin <- pac_crs("LAEA_BASIN")
-isl <- st_cast(st_union(st_make_valid(st_transform(land, basin))), "POLYGON")
-isl <- st_sf(area_km2 = as.numeric(st_area(isl)) / 1e6, geometry = isl)
-xy <- st_coordinates(st_transform(st_centroid(st_geometry(isl)), "OGC:CRS84"))
-isl$lon <- xy[, 1] %% 360   # 0..360, so a group across 180 keeps one range
-isl$lat <- xy[, 2]
+## union everything in the basin projection, then split into single polygons
+geom <- g_unary_union(unclass(as_wkb(wk_collection(wkb(g_make_valid(
+  g_transform(land, "OGC:CRS84", basin)))))))
+geom <- unclass(as_wkb(wk_flatten(wkb(geom))))
+cen <- g_centroid(geom)
+xy <- transform_xy(cen, basin, "OGC:CRS84")
+isl <- data.frame(area_km2 = g_area(geom) / 1e6,
+                  lon = xy[, 1] %% 360,   # 0..360, so a group across 180 keeps one range
+                  lat = xy[, 2], x = cen[, 1], y = cen[, 2])
+isl$geom <- geom
 nrow(isl)
 ```
 
@@ -91,18 +103,25 @@ islands are taken here from boxes: Hawaii between 18 N and 29 N and between
 from Marine Regions).
 
 ```{r in-group}
-eez <- read_sf("/vsicurl/https://dep-public-staging.s3.us-west-2.amazonaws.com/aoi/country_boundary_eez.gpkg")
-eez <- st_transform(eez[eez$Pol_type == "200NM", ], basin)
-fill <- function(g) {
-  p <- st_cast(st_geometry(g), "POLYGON")
-  st_union(st_sfc(lapply(p, function(x) st_polygon(x[1])), crs = st_crs(g)))
+lyr <- new(GDALVector, "/vsicurl/https://dep-public-staging.s3.us-west-2.amazonaws.com/aoi/country_boundary_eez.gpkg")
+lyr$setAttributeFilter("Pol_type = '200NM'")
+eez <- lyr$fetch(-1)
+lyr$close()
+eez$geom <- g_transform(eez$geom, "OGC:CRS84", basin)
+## keep only the outer ring of each polygon
+fill <- function(x) {
+  co <- wk_coords(wk_flatten(wkb(x)))
+  outer <- co$ring_id == ave(co$ring_id, co$feature_id, FUN = min)
+  filled <- wk_polygon(xy(co$x[outer], co$y[outer]), feature_id = co$feature_id[outer])
+  g_unary_union(unclass(as_wkb(wk_collection(filled))))
 }
-cen <- st_centroid(st_geometry(isl))
+pts <- unclass(as_wkb(xy(isl$x, isl$y)))
 members <- lapply(setNames(nm = grp$region), function(g) {
   if (g == "USA_HAW") return(isl[isl$lat > 18 & isl$lat < 29 & isl$lon > 182 & isl$lon < 206, ])
   if (g == "NZL") return(isl[isl$lat > -48 & isl$lat < -34 & isl$lon > 166 & isl$lon < 179, ])
   ids <- strsplit(r$mrgid[r$region == g], ";")[[1]]
-  isl[lengths(st_intersects(cen, fill(eez[eez$MRGID %in% ids, ]))) > 0, ]
+  area <- fill(eez$geom[eez$MRGID %in% ids])
+  isl[g_within(pts, rep(area, length(pts))), ]
 })
 sapply(members, nrow)
 ```
@@ -124,7 +143,7 @@ worst <- function(m, crs) {
 tab <- do.call(rbind, lapply(names(members), function(g) {
   m <- members[[g]]
   data.frame(group = g, islands = nrow(m),
-             span_km = round(max(dist(sf_project("OGC:CRS84", basin, cbind(m$lon, m$lat)))) / 1e3),
+             span_km = round(max(dist(cbind(m$x, m$y))) / 1e3),
              epsg3832 = worst(m, "EPSG:3832"),
              basin_laea = worst(m, "LAEA_BASIN"),
              own_laea = worst(m, grp$crs_area[grp$region == g]),
@@ -174,12 +193,12 @@ from that point or line. So the shape of the group decides the projection:
 draw <- function(g, title) {
   gr <- pac_grid(g)
   m <- members[[toupper(sub("^(omerc|stere)_", "", g))]]
-  geom <- st_transform(st_geometry(m), gr$wkt)
-  plot(st_as_sfc(st_bbox(setNames(gr$extent, c("xmin", "ymin", "xmax", "ymax")))),
-       border = "grey70", main = title, axes = TRUE)
-  plot(geom, col = "grey20", border = "grey20", add = TRUE)
+  geom <- g_transform(m$geom, basin, gr$wkt)
+  plot(wkt(bbox_to_wkt(gr$extent)), border = "grey70")
+  title(title)
+  plot(wkb(geom), col = "grey20", border = "grey20", add = TRUE)
   ## a dot per island, so that small atolls are visible
-  plot(st_centroid(geom), pch = 20, cex = 0.4, col = "firebrick", add = TRUE)
+  points(g_centroid(geom), pch = 20, cex = 0.4, col = "firebrick")
 }
 op <- par(mfrow = c(1, 2), mar = c(2.5, 3, 2, 1), cex.axis = 0.7)
 draw("omerc_ton", "Tonga, PACGRID:OMERC_TON")
@@ -223,15 +242,15 @@ from the centre.
 mq <- isl[isl$lon > 219 & isl$lon < 222 & isl$lat > -11 & isl$lat < -7.5, ]
 nrow(mq)
 pyf <- pac_crs("LAEA_PYF")
-cen <- st_coordinates(st_centroid(st_transform(st_geometry(mq), pyf)))
-mid <- sf_project(pyf, "OGC:CRS84", matrix(colMeans(cen), 1))
+cen <- g_centroid(g_transform(mq$geom, basin, pyf))
+mid <- transform_xy(matrix(colMeans(cen), 1), pyf, "OGC:CRS84")
 d <- max(sqrt(rowSums(sweep(cen, 2, colMeans(cen))^2)))
 R <- 6371008.8
 k0 <- 1 - d^2 / (8 * R^2)
 marq <- sprintf("+proj=stere +lat_0=%.2f +lon_0=%.2f +k=%.7f +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
                 mid[2], mid[1], k0)
 marq
-ll <- sf_project(pyf, "OGC:CRS84", cen)
+ll <- transform_xy(cen, pyf, "OGC:CRS84")
 m <- data.frame(lon = ll[, 1], lat = ll[, 2])
 c(islands = nrow(m), radius_km = round(d / 1e3),
   pyf_laea = worst(m, "LAEA_PYF"), marquesas_stere = worst(m, marq))
@@ -239,7 +258,7 @@ c(islands = nrow(m), radius_km = round(d / 1e3),
 
 A PROJ string like this is a complete definition. It can be written into a
 GeoTIFF, GeoParquet or STAC record as WKT or PROJJSON
-(`sf::st_crs(marq)$wkt`), and any GDAL, PROJ or pyproj reader will
+(`gdalraster::srs_to_wkt(marq)`), and any GDAL, PROJ or pyproj reader will
 understand it without a registered code.
 
 ## How the pacgrid projections were fitted

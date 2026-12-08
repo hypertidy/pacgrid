@@ -17,8 +17,8 @@ CRS centred on the data.
 
 ```{r packages, message = FALSE}
 library(pacgrid)
-library(sf)
 library(gdalraster)
+library(wk)
 library(ximage)
 ```
 
@@ -26,44 +26,48 @@ library(ximage)
 
 The Marine Regions EEZs are stored in longitude and latitude from -180 to
 180, so an EEZ that crosses 180 is stored as pieces on either side. Here is
-Fiji's EEZ:
+Fiji's EEZ, read with gdalraster's `GDALVector` and an attribute filter. The
+geometry comes back as well-known binary (WKB), which wk and gdalraster's
+`g_*()` functions work with directly:
 
 ```{r fiji-eez}
-eez <- read_sf("/vsicurl/https://dep-public-staging.s3.us-west-2.amazonaws.com/aoi/country_boundary_eez.gpkg")
-fji <- eez[eez$ISO_Ter1 %in% "FJI" & eez$Pol_type == "200NM", ]
-st_bbox(fji)
-lengths(st_geometry(fji))   # polygon parts
+eez_dsn <- "/vsicurl/https://dep-public-staging.s3.us-west-2.amazonaws.com/aoi/country_boundary_eez.gpkg"
+lyr <- new(GDALVector, eez_dsn)
+lyr$setAttributeFilter("ISO_Ter1 = 'FJI' AND Pol_type = '200NM'")
+fji <- lyr$fetch(-1)
+ll <- lyr$getSpatialRef()
+lyr$close()
+wk_bbox(wkb(fji$geom))
+wk_meta(wkb(fji$geom))$size   # polygon parts
 ```
 
 The bounding box runs from -180 to 180: it describes the whole globe. A
 centroid taken in longitude and latitude falls between the pieces, far from
 Fiji:
 
-```{r fiji-centroid, warning = FALSE}
-sf_use_s2(FALSE)
-st_coordinates(st_centroid(st_geometry(fji)))
-sf_use_s2(TRUE)
+```{r fiji-centroid}
+g_centroid(fji$geom)
 ```
 
 Projected to Fiji's own equal-area projection, the same polygons sit side
 by side, and a union joins them into one:
 
 ```{r fiji-project}
-fji_l <- st_transform(fji, pac_crs("LAEA_FJI"))
-fji_u <- st_union(st_make_valid(fji_l))
-st_bbox(fji_u)
-lengths(fji_u)
-st_coordinates(st_transform(st_centroid(fji_u), "OGC:CRS84"))
+laea_fji <- pac_crs("LAEA_FJI")
+fji_u <- g_unary_union(g_make_valid(g_transform(fji$geom, ll, laea_fji)))
+wk_bbox(wkb(fji_u))
+wk_meta(wkb(fji_u))$size
+transform_xy(g_centroid(fji_u), laea_fji, "OGC:CRS84")
 ```
 
 ```{r fiji-plot, fig.height = 4.5}
 op <- par(mfrow = c(1, 2), mar = c(2, 2, 2, 1))
-plot(st_geometry(fji), col = "lightsteelblue", axes = TRUE, main = "longitude and latitude")
-plot(fji_u, col = "lightsteelblue", axes = TRUE, main = "PACGRID:LAEA_FJI (m)")
+plot(wkb(fji$geom), col = "lightsteelblue", main = "longitude and latitude")
+plot(wkb(fji_u), col = "lightsteelblue", main = "PACGRID:LAEA_FJI (m)")
 par(op)
 ```
 
-This is the whole recipe for vectors: `st_transform()` to a projection
+This is the whole recipe for vectors: `g_transform()` to a projection
 centred on the data. It works for any source CRS. Files stored in EPSG:3832
 or in UTM zone 60 S are continuous across 180 already, so they project
 directly. Files stored in -180..180 or in 0..360 longitude give the same
@@ -72,7 +76,7 @@ result after projection, because PROJ treats a longitude of 182 and one of
 
 ```{r same-point}
 p <- rbind(c(182, -17), c(-178, -17))
-sf_project("OGC:CRS84", pac_crs("LAEA_FJI"), p)
+transform_xy(p, "OGC:CRS84", laea_fji)
 ```
 
 ## Rasters
@@ -95,9 +99,10 @@ range(z)
 ```
 
 ```{r gebco-plot, fig.height = 6}
-par(mar = rep(0, 4))
+par(mar = rep(0, 4), bty = "n", xaxt = "n", yaxt = "n")
 ximage(z, col = hcl.colors(64, "Blues 3", rev = FALSE), asp = 1, axes = FALSE)
-plot(st_transform(st_geometry(fji_u), pac_crs("STERE_FJI")), border = "white", add = TRUE)
+fji_s <- g_transform(fji_u, laea_fji, pac_crs("STERE_FJI"))
+plot(wkb(fji_s), border = "white", add = TRUE)
 ```
 
 There is no seam in the image. To check that with numbers, warp onto the
@@ -175,32 +180,40 @@ cannot read either form. pacgrid's own functions accept both:
 identical(pac_tiles(c(175, -20, 185, -15)), pac_tiles(c(175, -20, -175, -15)))
 ```
 
-To filter a source stored in -180..180, such as a GeoPackage or GeoJSON
-read with `read_sf(wkt_filter = )`, build the box in the target projection,
-take it back to longitude and latitude, and let `st_wrap_dateline()` split it
-into the two pieces that the source's index understands. The split happens
-only for the query. The data are never stored that way.
+To filter a source stored in -180..180, such as a GeoPackage or GeoJSON,
+build the box in the target projection, take it back to longitude and
+latitude, and let `g_transform(wrap_date_line = TRUE)` split it into the two
+pieces that the source's index understands. The split happens only for the
+query. The data are never stored that way.
 
 ```{r query}
-box <- st_as_sfc(st_bbox(setNames(fji_grid$extent, c("xmin", "ymin", "xmax", "ymax")),
-                         crs = st_crs(pac_crs("STERE_FJI"))))
-box_ll <- st_wrap_dateline(st_transform(st_segmentize(box, 10000), "OGC:CRS84"))
-st_geometry_type(box_ll)
-lapply(st_geometry(st_cast(box_ll, "POLYGON")), st_bbox)
+stere_fji <- pac_crs("STERE_FJI")
+box <- bbox_to_wkt(fji_grid$extent)
+box_ll <- g_transform(g_segmentize(box, 10000), stere_fji, "OGC:CRS84",
+                      wrap_date_line = TRUE, as_wkb = FALSE)
+substr(box_ll, 1, 13)
+wk_envelope(wk_flatten(wkt(box_ll)))
 ```
+
+`GDALVector` takes the two-part polygon as one spatial filter:
 
 ```{r islands}
 ne <- "/vsicurl/https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson"
-parts <- st_geometry(st_cast(box_ll, "POLYGON"))
-land <- do.call(rbind, lapply(seq_along(parts), function(i)
-  read_sf(ne, wkt_filter = st_as_text(parts[i]))["geometry"]))
-land <- st_intersection(st_make_valid(st_transform(land, pac_crs("STERE_FJI"))), box)
-nrow(land)
+lyr <- new(GDALVector, ne)
+lyr$setSpatialFilter(box_ll)
+land <- lyr$fetch(-1)
+lyr$close()
+land <- g_make_valid(g_transform(land$geom, "OGC:CRS84", stere_fji))
+land <- g_intersection(land, rep(box, length(land)))
+land <- land[!g_is_empty(land)]
+length(land)
 ```
 
 ## Axis labels in ggplot2
 
-A projected map in ggplot2 draws its graticule from longitude and latitude.
+ggplot2 draws maps through sf, so this is the one place these articles hand
+geometry to sf: `sf::st_as_sfc()` converts wk geometry without copying any
+coordinates through text. A projected map in ggplot2 draws its graticule from longitude and latitude.
 When the data cross 180, ggplot2 (3.4 and later) chooses breaks from a
 -180..180 range, and on a map of Fiji the only break it finds is 180
 itself. Give the breaks explicitly, written in -180..180 form, and the labels
@@ -209,10 +222,11 @@ come out as 176 E, 178 E, 180, 178 W:
 ```{r ggplot, fig.height = 5, message = FALSE}
 library(ggplot2)
 wrap180 <- function(x) ((x + 180) %% 360) - 180
+to_sf <- function(x, crs) sf::st_as_sfc(wkb(x, crs = crs))
 ggplot() +
-  geom_sf(data = fji_u, fill = "lightsteelblue", colour = "steelblue") +
-  geom_sf(data = land, fill = "grey25", colour = NA) +
-  coord_sf(crs = pac_crs("STERE_FJI")) +
+  geom_sf(data = to_sf(fji_u, laea_fji), fill = "lightsteelblue", colour = "steelblue") +
+  geom_sf(data = to_sf(land, stere_fji), fill = "grey25", colour = NA) +
+  coord_sf(crs = stere_fji) +
   scale_x_continuous(breaks = wrap180(seq(172, 186, by = 2))) +
   theme_minimal()
 ```
@@ -224,9 +238,9 @@ stay in any CRS; ggplot2 projects each layer.
 
 | Task | Across 180 |
 |---|---|
-| Vector data | `st_transform()` to a projection centred on the data; `st_union()` there to join pieces split at 180 |
-| Centroids, areas, buffers | compute in the projected CRS, or on the sphere with s2 |
+| Vector data | `g_transform()` to a projection centred on the data; `g_unary_union()` there to join pieces split at 180 |
+| Centroids, areas, buffers | compute in the projected CRS |
 | Raster data | warp onto a projected grid, or onto `lonlat_basin` (`+lon_wrap=180`) when lon/lat is required |
-| Box queries on lon/lat sources | build the box in the projection, `st_wrap_dateline()` it for the query only |
+| Box queries on lon/lat sources | build the box in the projection, `g_transform(wrap_date_line = TRUE)` it for the query only |
 | DEP tiles | `pac_tiles()` accepts both box forms; EPSG:3832 is continuous across 180 |
 | ggplot2 axes | `scale_x_continuous(breaks = wrap180(...))` |
