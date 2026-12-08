@@ -11,8 +11,8 @@ each case, which is to project to a CRS centred on the data.
 ``` r
 
 library(pacgrid)
-library(sf)
 library(gdalraster)
+library(wk)
 library(ximage)
 ```
 
@@ -20,16 +20,22 @@ library(ximage)
 
 The Marine Regions EEZs are stored in longitude and latitude from -180
 to 180, so an EEZ that crosses 180 is stored as pieces on either side.
-Here is Fiji’s EEZ:
+Here is Fiji’s EEZ, read with gdalraster’s `GDALVector` and an attribute
+filter. The geometry comes back as well-known binary (WKB), which wk and
+gdalraster’s `g_*()` functions work with directly:
 
 ``` r
 
-eez <- read_sf("/vsicurl/https://dep-public-staging.s3.us-west-2.amazonaws.com/aoi/country_boundary_eez.gpkg")
-fji <- eez[eez$ISO_Ter1 %in% "FJI" & eez$Pol_type == "200NM", ]
-st_bbox(fji)
-#>        xmin        ymin        xmax        ymax 
-#> -180.000000  -25.095556  180.000000   -9.783335
-lengths(st_geometry(fji))   # polygon parts
+eez_dsn <- "/vsicurl/https://dep-public-staging.s3.us-west-2.amazonaws.com/aoi/country_boundary_eez.gpkg"
+lyr <- new(GDALVector, eez_dsn)
+lyr$setAttributeFilter("ISO_Ter1 = 'FJI' AND Pol_type = '200NM'")
+fji <- lyr$fetch(-1)
+ll <- lyr$getSpatialRef()
+lyr$close()
+wk_bbox(wkb(fji$geom))
+#> <wk_rct[1]>
+#> [1] [-180 -25.09556 180 -9.783335]
+wk_meta(wkb(fji$geom))$size   # polygon parts
 #> [1] 2
 ```
 
@@ -39,13 +45,9 @@ from Fiji:
 
 ``` r
 
-sf_use_s2(FALSE)
-#> Spherical geometry (s2) switched off
-st_coordinates(st_centroid(st_geometry(fji)))
-#>             X         Y
+g_centroid(fji$geom)
+#>             x         y
 #> [1,] 95.92386 -17.98536
-sf_use_s2(TRUE)
-#> Spherical geometry (s2) switched on
 ```
 
 Projected to Fiji’s own equal-area projection, the same polygons sit
@@ -53,23 +55,23 @@ side by side, and a union joins them into one:
 
 ``` r
 
-fji_l <- st_transform(fji, pac_crs("LAEA_FJI"))
-fji_u <- st_union(st_make_valid(fji_l))
-st_bbox(fji_u)
-#>      xmin      ymin      xmax      ymax 
-#> -516280.2 -799159.7  640306.7  895329.5
-lengths(fji_u)
+laea_fji <- pac_crs("LAEA_FJI")
+fji_u <- g_unary_union(g_make_valid(g_transform(fji$geom, ll, laea_fji)))
+wk_bbox(wkb(fji_u))
+#> <wk_rct[1]>
+#> [1] [-516280.2 -799159.7 640306.7 895329.5]
+wk_meta(wkb(fji_u))$size
 #> [1] 1
-st_coordinates(st_transform(st_centroid(fji_u), "OGC:CRS84"))
-#>             X         Y
+transform_xy(g_centroid(fji_u), laea_fji, "OGC:CRS84")
+#>          [,1]      [,2]
 #> [1,] 177.6586 -17.93158
 ```
 
 ``` r
 
 op <- par(mfrow = c(1, 2), mar = c(2, 2, 2, 1))
-plot(st_geometry(fji), col = "lightsteelblue", axes = TRUE, main = "longitude and latitude")
-plot(fji_u, col = "lightsteelblue", axes = TRUE, main = "PACGRID:LAEA_FJI (m)")
+plot(wkb(fji$geom), col = "lightsteelblue", main = "longitude and latitude")
+plot(wkb(fji_u), col = "lightsteelblue", main = "PACGRID:LAEA_FJI (m)")
 ```
 
 ![](across-180_files/figure-html/fiji-plot-1.png)
@@ -80,7 +82,7 @@ par(op)
 ```
 
 This is the whole recipe for vectors:
-[`st_transform()`](https://r-spatial.github.io/sf/reference/st_transform.html)
+[`g_transform()`](https://firelab.github.io/gdalraster/reference/g_transform.html)
 to a projection centred on the data. It works for any source CRS. Files
 stored in EPSG:3832 or in UTM zone 60 S are continuous across 180
 already, so they project directly. Files stored in -180..180 or in
@@ -90,7 +92,7 @@ treats a longitude of 182 and one of -178 as the same meridian.
 ``` r
 
 p <- rbind(c(182, -17), c(-178, -17))
-sf_project("OGC:CRS84", pac_crs("LAEA_FJI"), p)
+transform_xy(p, "OGC:CRS84", laea_fji)
 #>          [,1]     [,2]
 #> [1,] 457762.3 94420.18
 #> [2,] 457762.3 94420.18
@@ -121,9 +123,10 @@ range(z)
 
 ``` r
 
-par(mar = rep(0, 4))
+par(mar = rep(0, 4), bty = "n", xaxt = "n", yaxt = "n")
 ximage(z, col = hcl.colors(64, "Blues 3", rev = FALSE), asp = 1, axes = FALSE)
-plot(st_transform(st_geometry(fji_u), pac_crs("STERE_FJI")), border = "white", add = TRUE)
+fji_s <- g_transform(fji_u, laea_fji, pac_crs("STERE_FJI"))
+plot(wkb(fji_s), border = "white", add = TRUE)
 ```
 
 ![](across-180_files/figure-html/gebco-plot-1.png)
@@ -217,45 +220,49 @@ identical(pac_tiles(c(175, -20, 185, -15)), pac_tiles(c(175, -20, -175, -15)))
 #> [1] TRUE
 ```
 
-To filter a source stored in -180..180, such as a GeoPackage or GeoJSON
-read with `read_sf(wkt_filter = )`, build the box in the target
-projection, take it back to longitude and latitude, and let
-[`st_wrap_dateline()`](https://r-spatial.github.io/sf/reference/st_transform.html)
-split it into the two pieces that the source’s index understands. The
-split happens only for the query. The data are never stored that way.
+To filter a source stored in -180..180, such as a GeoPackage or GeoJSON,
+build the box in the target projection, take it back to longitude and
+latitude, and let `g_transform(wrap_date_line = TRUE)` split it into the
+two pieces that the source’s index understands. The split happens only
+for the query. The data are never stored that way.
 
 ``` r
 
-box <- st_as_sfc(st_bbox(setNames(fji_grid$extent, c("xmin", "ymin", "xmax", "ymax")),
-                         crs = st_crs(pac_crs("STERE_FJI"))))
-box_ll <- st_wrap_dateline(st_transform(st_segmentize(box, 10000), "OGC:CRS84"))
-st_geometry_type(box_ll)
-#> [1] MULTIPOLYGON
-#> 18 Levels: GEOMETRY POINT LINESTRING POLYGON MULTIPOINT ... TRIANGLE
-lapply(st_geometry(st_cast(box_ll, "POLYGON")), st_bbox)
-#> [[1]]
-#>       xmin       ymin       xmax       ymax 
-#> 172.488037 -25.195973 180.000000  -9.662365 
-#> 
-#> [[2]]
-#>        xmin        ymin        xmax        ymax 
-#> -180.000000  -25.195244 -176.051125   -9.713365
+stere_fji <- pac_crs("STERE_FJI")
+box <- bbox_to_wkt(fji_grid$extent)
+box_ll <- g_transform(g_segmentize(box, 10000), stere_fji, "OGC:CRS84",
+                      wrap_date_line = TRUE, as_wkb = FALSE)
+substr(box_ll, 1, 13)
+#> [1] "MULTIPOLYGON "
+wk_envelope(wk_flatten(wkt(box_ll)))
+#> <wk_rct[2]>
+#> [1] [ 172.488 -25.19597  180.0000 -9.662365]
+#> [2] [-180.000 -25.19525 -176.0511 -9.713365]
 ```
+
+`GDALVector` takes the two-part polygon as one spatial filter:
 
 ``` r
 
 ne <- "/vsicurl/https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson"
-parts <- st_geometry(st_cast(box_ll, "POLYGON"))
-land <- do.call(rbind, lapply(seq_along(parts), function(i)
-  read_sf(ne, wkt_filter = st_as_text(parts[i]))["geometry"]))
-land <- st_intersection(st_make_valid(st_transform(land, pac_crs("STERE_FJI"))), box)
-nrow(land)
-#> [1] 12
+lyr <- new(GDALVector, ne)
+lyr$setSpatialFilter(box_ll)
+land <- lyr$fetch(-1)
+lyr$close()
+land <- g_make_valid(g_transform(land$geom, "OGC:CRS84", stere_fji))
+land <- g_intersection(land, rep(box, length(land)))
+land <- land[!g_is_empty(land)]
+length(land)
+#> [1] 8
 ```
 
 ## Axis labels in ggplot2
 
-A projected map in ggplot2 draws its graticule from longitude and
+ggplot2 draws maps through sf, so this is the one place these articles
+hand geometry to sf:
+[`sf::st_as_sfc()`](https://r-spatial.github.io/sf/reference/st_as_sfc.html)
+converts wk geometry without copying any coordinates through text. A
+projected map in ggplot2 draws its graticule from longitude and
 latitude. When the data cross 180, ggplot2 (3.4 and later) chooses
 breaks from a -180..180 range, and on a map of Fiji the only break it
 finds is 180 itself. Give the breaks explicitly, written in -180..180
@@ -265,10 +272,11 @@ form, and the labels come out as 176 E, 178 E, 180, 178 W:
 
 library(ggplot2)
 wrap180 <- function(x) ((x + 180) %% 360) - 180
+to_sf <- function(x, crs) sf::st_as_sfc(wkb(x, crs = crs))
 ggplot() +
-  geom_sf(data = fji_u, fill = "lightsteelblue", colour = "steelblue") +
-  geom_sf(data = land, fill = "grey25", colour = NA) +
-  coord_sf(crs = pac_crs("STERE_FJI")) +
+  geom_sf(data = to_sf(fji_u, laea_fji), fill = "lightsteelblue", colour = "steelblue") +
+  geom_sf(data = to_sf(land, stere_fji), fill = "grey25", colour = NA) +
+  coord_sf(crs = stere_fji) +
   scale_x_continuous(breaks = wrap180(seq(172, 186, by = 2))) +
   theme_minimal()
 ```
@@ -282,9 +290,9 @@ stay in any CRS; ggplot2 projects each layer.
 
 | Task | Across 180 |
 |----|----|
-| Vector data | [`st_transform()`](https://r-spatial.github.io/sf/reference/st_transform.html) to a projection centred on the data; [`st_union()`](https://r-spatial.github.io/sf/reference/geos_combine.html) there to join pieces split at 180 |
-| Centroids, areas, buffers | compute in the projected CRS, or on the sphere with s2 |
+| Vector data | [`g_transform()`](https://firelab.github.io/gdalraster/reference/g_transform.html) to a projection centred on the data; [`g_unary_union()`](https://firelab.github.io/gdalraster/reference/g_unary_op.html) there to join pieces split at 180 |
+| Centroids, areas, buffers | compute in the projected CRS |
 | Raster data | warp onto a projected grid, or onto `lonlat_basin` (`+lon_wrap=180`) when lon/lat is required |
-| Box queries on lon/lat sources | build the box in the projection, [`st_wrap_dateline()`](https://r-spatial.github.io/sf/reference/st_transform.html) it for the query only |
+| Box queries on lon/lat sources | build the box in the projection, `g_transform(wrap_date_line = TRUE)` it for the query only |
 | DEP tiles | [`pac_tiles()`](https://hypertidy.github.io/pacgrid/reference/pac_tiles.md) accepts both box forms; EPSG:3832 is continuous across 180 |
 | ggplot2 axes | `scale_x_continuous(breaks = wrap180(...))` |

@@ -12,9 +12,9 @@ joined pixel for pixel.
 ``` r
 
 library(pacgrid)
-library(sf)
 library(gdalraster)
 library(ximage)
+library(reproj)
 ```
 
 ## The DEP grid
@@ -66,12 +66,16 @@ the DEP bucket:
 
 ``` r
 
-idx <- read_sf("/vsicurl/https://dep-public-data.s3.us-west-2.amazonaws.com/ancillary/grids/dep_grid.gpkg")
+lyr <- new(GDALVector, "/vsicurl/https://dep-public-data.s3.us-west-2.amazonaws.com/ancillary/grids/dep_grid.gpkg")
+lyr$returnGeomAs <- "NONE"   # the attributes are enough here
+idx <- lyr$fetch(-1)
+lyr$close()
+idx[c("x", "y")] <- lapply(idx[c("x", "y")], as.integer)   # stored as 64-bit integers
 nrow(idx)
 #> [1] 531
 names(idx)
-#> [1] "id"   "x"    "y"    "bbox" "geom"
-m <- merge(tiles, st_drop_geometry(idx), by.x = c("column", "row"), by.y = c("x", "y"))
+#> [1] "FID"  "id"   "x"    "y"    "bbox"
+m <- merge(tiles, idx, by.x = c("column", "row"), by.y = c("x", "y"))
 nrow(m) == nrow(tiles)
 #> [1] TRUE
 ```
@@ -148,13 +152,12 @@ coarser than the source, and GDAL reads the tiles’ overviews:
 
 ``` r
 
-corners <- rbind(c(179.80, -17.10), c(180.15, -16.65))
-xy <- sf_project("OGC:CRS84", pac_crs("STERE_FJI"), corners)
-gt <- pac_grid("stere_fji", res = 30,
-               extent = c(min(xy[, 1]), min(xy[, 2]), max(xy[, 1]), max(xy[, 2])))
+## reproj extents are c(xmin, xmax, ymin, ymax); pac_grid() wants c(xmin, ymin, xmax, ymax)
+ext <- reproj_extent(c(179.80, 180.15, -17.10, -16.65), pac_crs("STERE_FJI"), source = "OGC:CRS84")
+gt <- pac_grid("stere_fji", res = 30, extent = ext[c(1, 3, 2, 4)])
 img <- sapply(rgb, function(f) read_ds(new(GDALRaster, pac_warp(f, gt, resampling = "average"))))
 dim(img)
-#> [1] 2063785       3
+#> [1] 2072514       3
 ```
 
 ``` r
@@ -163,7 +166,7 @@ dim(img)
 q <- quantile(img, c(0.01, 0.99), na.rm = TRUE)
 q
 #>   1%  99% 
-#> 1208 2007
+#> 1208 2006
 arr <- array(pmin(pmax((img - q[1]) / (q[2] - q[1]), 0), 1),
              c(gt$dimension[1], gt$dimension[2], 3))
 arr <- aperm(arr, c(2, 1, 3))   # rows, columns, bands

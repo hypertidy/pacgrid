@@ -10,7 +10,6 @@ equal-area grid makes regional averages simple.
 ``` r
 
 library(pacgrid)
-library(sf)
 library(gdalraster)
 library(ximage)
 ```
@@ -131,8 +130,9 @@ Now the target is a different shape from the source, so interpolate with
 own storage, so the overview advice in [Working across
 180](https://hypertidy.github.io/pacgrid/articles/across-180.md) does
 not apply here. ERA5’s grid runs half a cell past each pole, and GDAL
-warns about those edge cells as it reads them (the warnings are hidden
-here). They do not affect the result.
+warns about those edge cells as it reads them
+(`push_error_handler("quiet")` hides the messages here). They do not
+affect the result.
 
 ``` r
 
@@ -140,7 +140,9 @@ ge <- pac_grid("laea_oceania", res = 25000)
 ge$dimension
 #> [1] 508 380
 sst_e <- read_grid(pac_warp(oisst, ge, options = c(src, "-srcnodata", sst_nodata)), ge) * sst_scale
+push_error_handler("quiet")
 t2m_e <- read_grid(pac_warp(era5, ge, options = src), ge) - 273.15
+pop_error_handler()
 c(sst = mean(is.na(sst_e)), t2m = mean(is.na(t2m_e)))   # fraction of empty cells: land, for SST
 #>        sst        t2m 
 #> 0.06207004 0.00000000
@@ -183,7 +185,7 @@ c(lonlat_plain = mean(sst, na.rm = TRUE),
 
 ## the same comparison over exactly the same region: the Oceania grid's footprint
 inside <- function(lon, lat) {
-  xy <- sf_project("OGC:CRS84", ge$wkt, cbind(lon, lat))
+  xy <- transform_xy(cbind(lon, lat), "OGC:CRS84", ge$wkt)
   xy[, 1] >= ge$extent[1] & xy[, 1] <= ge$extent[3] & xy[, 2] >= ge$extent[2] & xy[, 2] <= ge$extent[4]
 }
 lon <- seq(g$extent[1] + 0.125, g$extent[3] - 0.125, length.out = g$dimension[1])

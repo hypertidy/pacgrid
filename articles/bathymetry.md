@@ -10,9 +10,9 @@ SRTM15+ or a regional compilation, works the same way.
 ``` r
 
 library(pacgrid)
-library(sf)
 library(gdalraster)
 library(ximage)
+library(reproj)
 ```
 
 ## The source
@@ -68,7 +68,7 @@ brk <- c(seq(-10000, 0, length.out = 65), seq(1, 4500, length.out = 16))
 par(mar = rep(0, 4))
 ximage(z, col = c(ocean, land), breaks = brk, asp = 1, axes = FALSE)
 r <- pac_regions()
-pts <- sf_project("OGC:CRS84", g$wkt, cbind(r$lon, r$lat)[r$parent == "", ])
+pts <- transform_xy(cbind(r$lon, r$lat)[r$parent == "", ], "OGC:CRS84", g$wkt)
 text(pts, labels = r$region[r$parent == ""], cex = 0.55, col = "grey10")
 ```
 
@@ -94,12 +94,11 @@ Here it comes from a box in longitude and latitude, with longitudes past
 
 ``` r
 
-corners <- rbind(c(183.5, -24.5), c(187.5, -18.5))
-xy <- sf_project("OGC:CRS84", pac_crs("OMERC_TON"), corners)
-gt <- pac_grid("omerc_ton", res = 1000,
-               extent = c(min(xy[, 1]), min(xy[, 2]), max(xy[, 1]), max(xy[, 2])))
+## reproj extents are c(xmin, xmax, ymin, ymax); pac_grid() wants c(xmin, ymin, xmax, ymax)
+ext <- reproj_extent(c(183.5, 187.5, -24.5, -18.5), pac_crs("OMERC_TON"), source = "OGC:CRS84")
+gt <- pac_grid("omerc_ton", res = 1000, extent = ext[c(1, 3, 2, 4)])
 gt$dimension
-#> [1] 415 665
+#> [1] 424 667
 zt <- read_ds(new(GDALRaster, pac_warp(gebco, gt, resampling = "average")))
 min(zt)
 #> [1] -10770
@@ -112,7 +111,7 @@ par(mar = c(3, 3, 1, 1), mgp = c(1.8, 0.6, 0))
 ximage(zt, extent = gt$extent[c(1, 3, 2, 4)], col = c(ocean, land), breaks = brk_t,
        asp = 1, xlab = "x (m)", ylab = "y (m)")
 ## a profile across the trench, from the fore-arc to the Pacific plate
-a <- sf_project("OGC:CRS84", gt$wkt, rbind(c(184.4, -23.6), c(187.2, -22.6)))
+a <- transform_xy(rbind(c(184.4, -23.6), c(187.2, -22.6)), "OGC:CRS84", gt$wkt)
 lines(a, col = "firebrick", lwd = 2)
 ```
 
@@ -138,7 +137,7 @@ m <- matrix(zt, ncol = gt$dimension[1], byrow = TRUE)
 depth <- m[cbind(row, col)]
 km <- c(0, cumsum(sqrt(rowSums(diff(p)^2)))) / 1000
 range(depth)
-#> [1] -10686  -3872
+#> [1] -10685  -3872
 km[which.min(depth)]
 #> [1] 92.15266
 pac_distortion(c(184.4, 187.2), c(-23.6, -22.6), "OMERC_TON")$scale_max
@@ -159,7 +158,7 @@ long at this latitude, and the slopes correspondingly too gentle:
 
 ``` r
 
-b <- sf_project("OGC:CRS84", "EPSG:3832", rbind(c(184.4, -23.6), c(187.2, -22.6)))
+b <- transform_xy(rbind(c(184.4, -23.6), c(187.2, -22.6)), "OGC:CRS84", "EPSG:3832")
 c(grid_km = sqrt(sum(diff(a)^2)) / 1000, epsg3832_km = sqrt(sum(diff(b)^2)) / 1000)
 #>     grid_km epsg3832_km 
 #>    307.5094    334.1182

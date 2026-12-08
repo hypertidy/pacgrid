@@ -13,30 +13,37 @@ size.
 ``` r
 
 library(pacgrid)
-library(sf)
 library(gdalraster)
+library(wk)
 library(ximage)
+library(reproj)
 ```
 
 ## A grid for the island
 
 The grid is the Fiji conformal projection, `PACGRID:STERE_FJI`, at 30 m,
 cropped to a box around Taveuni. Write the box in longitude and latitude
-however is convenient (here with longitudes past 180), project its
-corners, and let
+however is convenient (here with longitudes past 180), and project it
+with
+[`reproj::reproj_extent()`](https://hypertidy.github.io/reproj/reference/reproj_extent.html).
+That samples points along every edge of the box, not only its corners,
+so the projected extent covers the whole box. reproj writes extents as
+`c(xmin, xmax, ymin, ymax)`, and pacgrid as `c(xmin, ymin, xmax, ymax)`,
+so reorder before
 [`pac_grid()`](https://hypertidy.github.io/pacgrid/reference/pac_grid.md)
-snap it to the grid’s cells:
+snaps the extent to the grid’s cells:
 
 ``` r
 
-corners <- rbind(c(179.80, -17.10), c(180.15, -16.65))
-xy <- sf_project("OGC:CRS84", pac_crs("STERE_FJI"), corners)
-g <- pac_grid("stere_fji", res = 30,
-              extent = c(min(xy[, 1]), min(xy[, 2]), max(xy[, 1]), max(xy[, 2])))
+ext <- reproj_extent(c(179.80, 180.15, -17.10, -16.65), pac_crs("STERE_FJI"),
+                     source = "OGC:CRS84")
+ext
+#> [1]  31884.98  69252.23  66194.64 116020.58
+g <- pac_grid("stere_fji", res = 30, extent = ext[c(1, 3, 2, 4)])
 g$extent
-#> [1]  31870  66280  69280 115930
+#> [1]  31870  66190  69280 116050
 g$dimension
-#> [1] 1247 1655
+#> [1] 1247 1662
 ```
 
 ## Elevation: Copernicus DEM tiles on both sides of 180
@@ -94,25 +101,28 @@ stored in EPSG:3832 in one GeoPackage. EPSG:3832 is continuous across
 180, so a spatial filter in its metres needs no special handling. Take
 the grid’s footprint into EPSG:3832 and read only what falls inside it.
 The GeoPackage is 2 GB, but its spatial index means only a few megabytes
-are read.
+are read. gdalraster’s `GDALVector` sets the filter rectangle on the
+layer, then fetches the features as a data frame with the geometry as
+well-known binary:
 
 ``` r
 
-frame <- st_as_sfc(st_bbox(setNames(g$extent, c("xmin", "ymin", "xmax", "ymax")),
-                           crs = st_crs(g$wkt)))
-spat <- st_bbox(st_transform(st_segmentize(frame, 1000), "EPSG:3832"))
+spat <- reproj_extent(g$extent[c(1, 3, 2, 4)], "EPSG:3832", source = g$wkt)
 coast <- "/vsicurl/https://dep-public-data.s3.us-west-2.amazonaws.com/dep_ls_coastlines/dep_ls_coastlines_0-7-0-55.gpkg"
-shore <- read_sf(coast, layer = "shorelines_annual",
-                 wkt_filter = st_as_text(st_as_sfc(spat)))
-st_crs(shore)$input
-#> [1] "WGS 84 / PDC Mercator"
+lyr <- new(GDALVector, coast, "shorelines_annual")
+srs_coast <- lyr$getSpatialRef()
+lyr$setSpatialFilterRect(spat[c(1, 3, 2, 4)])
+shore <- lyr$fetch(-1)
+lyr$close()
+srs_find_epsg(srs_coast)
+#> [1] "EPSG:3832"
 table(shore$year)
 #> 
 #> 1999 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 
 #>    6   10   12   12   12   11   11   11   12   13   11   12   11   11   11   15 
 #> 2015 2016 2017 2018 2019 2020 2021 2022 2023 
 #>   15   13   16   17   17   17   17   12   16
-shore <- st_transform(shore[shore$year == max(shore$year), ], g$wkt)
+shore <- g_transform(shore$geom[shore$year == max(shore$year)], srs_coast, g$wkt)
 ```
 
 ``` r
@@ -120,10 +130,9 @@ shore <- st_transform(shore[shore$year == max(shore$year), ], g$wkt)
 z[z <= 0] <- NA   # the DEM is 0 over the sea
 par(mar = rep(0, 4), bg = "aliceblue")
 ximage(z, col = hcl.colors(96, "Terrain 2"), asp = 1, axes = FALSE)
-plot(st_geometry(shore), col = "firebrick", lwd = 0.8, add = TRUE)
-meridian <- st_transform(st_sfc(st_linestring(cbind(180, seq(-17.2, -16.5, by = 0.01))),
-                                crs = "OGC:CRS84"), g$wkt)
-plot(meridian, lty = 2, col = "grey30", add = TRUE)
+plot(wkb(shore), col = "firebrick", lwd = 0.8, add = TRUE)
+meridian <- transform_xy(cbind(180, seq(-17.2, -16.5, by = 0.01)), "OGC:CRS84", g$wkt)
+lines(meridian, lty = 2, col = "grey30")
 ```
 
 ![](land_files/figure-html/taveuni-1.png)
@@ -147,31 +156,38 @@ an equal-area projection centred on itself:
 ``` r
 
 ne <- "/vsicurl/https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson"
-box <- st_as_sfc("POLYGON ((-176.5 -22.5, -173.5 -22.5, -173.5 -15.5, -176.5 -15.5, -176.5 -22.5))",
-                 crs = "OGC:CRS84")
+bb <- c(-176.5, -22.5, -173.5, -15.5)
+lyr <- new(GDALVector, ne)
+lyr$setSpatialFilterRect(bb)
+ton <- lyr$fetch(-1)$geom
+lyr$close()
 ## the filter returns whole features, which can be large multipolygons, so
 ## clip them to the box as well
-ton <- st_intersection(st_geometry(read_sf(ne, wkt_filter = st_as_text(box))), box)
-isl <- st_cast(st_union(st_make_valid(st_transform(ton, pac_crs("LAEA_TON")))), "POLYGON")
-isl <- isl[order(-as.numeric(st_area(isl)))][1:6]
-round(as.numeric(st_area(isl)) / 1e6, 1)   # km2
+ton <- g_intersection(ton, rep(bbox_to_wkt(bb), length(ton)))
+laea_ton <- pac_crs("LAEA_TON")
+ton <- g_make_valid(g_transform(ton[!g_is_empty(ton)], "OGC:CRS84", laea_ton))
+## union everything, then split the result into single polygons
+isl <- g_unary_union(unclass(as_wkb(wk_collection(wkb(ton)))))
+isl <- unclass(as_wkb(wk_flatten(wkb(isl))))
+isl <- isl[order(-g_area(isl))][1:6]
+round(g_area(isl) / 1e6, 1)   # km2
 #> [1] 257.3 119.4  78.7  41.8  41.1  19.4
 ```
 
 ``` r
 
-local_laea <- function(g) {
-  cc <- st_coordinates(st_transform(st_centroid(g), "OGC:CRS84"))
-  st_transform(g, sprintf("+proj=laea +lat_0=%.3f +lon_0=%.3f +datum=WGS84 +units=m +no_defs",
-                          cc[2], cc[1]))
+local_laea <- function(x, crs) {
+  cc <- transform_xy(g_centroid(x), crs, "OGC:CRS84")
+  g_transform(x, crs, sprintf("+proj=laea +lat_0=%.3f +lon_0=%.3f +datum=WGS84 +units=m +no_defs",
+                              cc[2], cc[1]))
 }
-op <- par(mfrow = c(2, 3), mar = c(0.5, 0.5, 2.5, 0.5))
+op <- par(mfrow = c(2, 3), mar = c(0.5, 0.5, 2.5, 0.5), bty = "n", xaxt = "n", yaxt = "n")
 for (i in seq_along(isl)) {
-  gi <- local_laea(isl[i])
-  bb <- st_bbox(gi)
-  plot(gi, col = "grey25", border = NA,
-       main = sprintf("%.0f km2, panel %.0f km wide", as.numeric(st_area(gi)) / 1e6,
-                      (bb$xmax - bb$xmin) / 1000))
+  gi <- local_laea(isl[i], laea_ton)
+  bb <- unclass(wk_bbox(wkb(gi)))
+  plot(wkb(gi), col = "grey25", border = NA)
+  title(sprintf("%.0f km2, panel %.0f km wide", g_area(gi) / 1e6,
+                (bb$xmax - bb$xmin) / 1000))
 }
 ```
 
@@ -189,20 +205,21 @@ data or DEP shorelines as above.
 
 ## Land areas
 
-Each island’s area depends on where it is measured. On the ellipsoid (sf
-with `sf_use_s2(FALSE)`, which uses lwgeom) or in an equal-area
-projection, it is the area on the ground. In EPSG:3832, it is larger by
-the Mercator area factor, about 15 percent at Tonga’s latitude:
+Each island’s area depends on where it is measured. On the ellipsoid or
+in an equal-area projection, it is the area on the ground. In EPSG:3832,
+it is larger by the Mercator area factor, about 15 percent at Tonga’s
+latitude.
+[`gdalraster::g_geodesic_area()`](https://firelab.github.io/gdalraster/reference/g_measures.html)
+gives the ellipsoidal area with GDAL 3.9 or later; these articles were
+built with GDAL 3.8, so here it comes from lwgeom, through sf:
 
 ``` r
 
-sf_use_s2(FALSE)
-#> Spherical geometry (s2) switched off
-geodesic <- as.numeric(st_area(st_transform(isl, "OGC:CRS84")))
-sf_use_s2(TRUE)
-#> Spherical geometry (s2) switched on
-laea <- as.numeric(st_area(isl))
-merc <- as.numeric(st_area(st_transform(isl, "EPSG:3832")))
+ll <- wkb(g_transform(isl, laea_ton, "OGC:CRS84"), crs = "OGC:CRS84")
+geodesic <- as.numeric(lwgeom::st_geod_area(sf::st_as_sfc(ll)))
+#> Linking to GEOS 3.14.1, GDAL 3.12.2, PROJ 9.7.1; sf_use_s2() is TRUE
+laea <- g_area(isl)
+merc <- g_area(g_transform(isl, laea_ton, "EPSG:3832"))
 round(data.frame(geodesic_km2 = geodesic / 1e6, laea_ratio = laea / geodesic,
                  epsg3832_ratio = merc / geodesic), 4)
 #>   geodesic_km2 laea_ratio epsg3832_ratio
