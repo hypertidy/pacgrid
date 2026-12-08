@@ -24,16 +24,16 @@ The approach is three rules:
 2. **Project once, onto a projection centred on the question.** Pick a
    projection for the basin, a country or an island group, and choose
    equal-area or conformal depending on whether you need areas or shapes.
-   Then send every source straight to it, with `sf::st_transform()` for
-   vectors and a GDAL warp for rasters.
+   Then send every source straight to it, with GDAL's vector transform
+   (`gdalraster::g_transform()`) for vectors and a GDAL warp for rasters.
 3. **Never shift longitudes.** A projection centred in the Pacific puts its
    own edge on the far side of the Earth, so nothing in the Pacific crosses a
    seam, and nothing needs rewriting to 0..360 or rotating first.
 
 ```{r packages, message = FALSE}
 library(pacgrid)
-library(sf)
 library(gdalraster)
+library(wk)
 library(ximage)
 ```
 
@@ -114,67 +114,82 @@ islands, the DEP copy of the Marine Regions EEZs (which covers the DEP
 members), and a marker for every region in `pac_regions("all")`. Each source is read as it is
 stored, in longitude and latitude from -180 to 180, and then projected once.
 
-Natural Earth stores land in -180..180, so a bounding box filter in
-longitude and latitude needs one box on each side of 180. That is the only
-point in this workflow where 180 shows up. The other articles show how to
-avoid it altogether for most sources.
+Vector sources are read with gdalraster's `GDALVector`, and their geometry
+comes back as well-known binary (WKB) that wk and gdalraster's `g_*()`
+functions work on directly. Natural Earth stores land in -180..180, so a
+spatial filter in longitude and latitude is a polygon in two parts, one on
+each side of 180. That is the only point in this workflow where 180 shows
+up. The other articles show how to avoid it altogether for most sources.
 
 ```{r land}
 ne <- function(layer) {
   sprintf("/vsicurl/https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_%s.geojson", layer)
 }
-boxes <- c("POLYGON ((120 -55, 180 -55, 180 45, 120 45, 120 -55))",
-           "POLYGON ((-180 -55, -70 -55, -70 45, -180 45, -180 -55))")
-read_ne <- function(layer) {
-  do.call(rbind, lapply(boxes, function(b) read_sf(ne(layer), wkt_filter = b)["geometry"]))
+filter <- "MULTIPOLYGON (((120 -55, 180 -55, 180 45, 120 45, 120 -55)),
+                         ((-180 -55, -70 -55, -70 45, -180 45, -180 -55)))"
+read_geom <- function(dsn, filter = NULL) {
+  lyr <- new(GDALVector, dsn)
+  on.exit(lyr$close())
+  if (!is.null(filter)) lyr$setSpatialFilter(filter)
+  lyr$fetch(-1)$geom
 }
-land <- rbind(read_ne("land"), read_ne("minor_islands"))
-nrow(land)
+land <- c(read_geom(ne("land"), filter), read_geom(ne("minor_islands"), filter))
+length(land)
 ```
 
 ```{r basin-map, fig.height = 7}
 basin <- pac_crs("LAEA_BASIN")
 g <- pac_grid("laea_oceania")
-frame <- st_as_sfc(st_bbox(setNames(g$extent, c("xmin", "ymin", "xmax", "ymax")),
-                           crs = st_crs(basin)))
+frame <- bbox_to_wkt(g$extent)
+clip <- function(x) {
+  x <- g_intersection(x, rep(frame, length(x)))
+  x[!g_is_empty(x)]
+}
 
-land_b <- st_intersection(st_make_valid(st_transform(land, basin)), frame)
+land_b <- clip(g_make_valid(g_transform(land, "OGC:CRS84", basin)))
 
-eez <- read_sf("/vsicurl/https://dep-public-staging.s3.us-west-2.amazonaws.com/aoi/country_boundary_eez.gpkg")
-eez_b <- st_transform(eez, basin)
+lyr <- new(GDALVector, "/vsicurl/https://dep-public-staging.s3.us-west-2.amazonaws.com/aoi/country_boundary_eez.gpkg")
+eez <- lyr$fetch(-1)
+lyr$close()
+eez_b <- g_transform(eez$geom, "OGC:CRS84", basin)
 ## EEZs that Marine Regions splits at 180 are whole again once projected
-eez_b <- aggregate(eez_b["MRGID"], list(MRGID = eez_b$MRGID), FUN = length)
+union_by <- function(x, by) {
+  lapply(split(x, by), function(x) g_unary_union(unclass(as_wkb(wk_collection(wkb(x)))))[[1]])
+}
+eez_b <- union_by(eez_b, eez$MRGID)
 
 everyone <- all[all$parent == "", ]
-pts <- st_transform(st_as_sf(everyone, coords = c("lon", "lat"), crs = "OGC:CRS84"), basin)
+pts <- transform_xy(cbind(everyone$lon, everyone$lat), "OGC:CRS84", basin)
 type <- ifelse(everyone$dep, 1, ifelse(everyone$oceania, 2, 3))
 
 graticule <- function(lon = seq(120, 280, by = 20), lat = seq(-60, 40, by = 20)) {
-  m <- c(lapply(lon, function(x) st_linestring(cbind(x, seq(min(lat), max(lat), by = 0.5)))),
-         lapply(lat, function(y) st_linestring(cbind(seq(min(lon), max(lon), by = 0.5), y))))
-  st_sfc(m, crs = "OGC:CRS84")
+  m <- c(lapply(lon, function(x) cbind(x, seq(min(lat), max(lat), by = 0.5))),
+         lapply(lat, function(y) cbind(seq(min(lon), max(lon), by = 0.5), y)))
+  id <- rep(seq_along(m), vapply(m, nrow, 0L))
+  m <- do.call(rbind, m)
+  wk_linestring(xy(m[, 1], m[, 2]), feature_id = id)
 }
-grat <- st_intersection(st_transform(graticule(), basin), frame)
+grat <- clip(g_transform(unclass(as_wkb(graticule())), "OGC:CRS84", basin))
 
-par(mar = rep(0, 4))
-plot(frame, col = "aliceblue", border = NA)
-plot(grat, col = "grey80", add = TRUE)
-plot(st_geometry(eez_b), border = "steelblue", add = TRUE)
-plot(st_geometry(land_b), col = "grey25", border = NA, add = TRUE)
-plot(st_geometry(pts), pch = c(3, 4, 1)[type], col = "firebrick", add = TRUE)
-text(st_coordinates(pts), labels = everyone$region, pos = 4, cex = 0.6)
+par(mar = rep(0, 4), bty = "n", xaxt = "n", yaxt = "n")
+plot(wkt(frame), col = "aliceblue", border = NA)
+plot(wkb(grat), col = "grey80", add = TRUE)
+plot(wkb(eez_b), border = "steelblue", add = TRUE)
+plot(wkb(land_b), col = "grey25", border = NA, add = TRUE)
+points(pts, pch = c(3, 4, 1)[type], col = "firebrick")
+text(pts, labels = everyone$region, pos = 4, cex = 0.6)
 legend("bottomright", c("DEP member", "other Oceania", "outside the default set"),
        pch = c(3, 4, 1), col = "firebrick", bty = "n", cex = 0.8)
 ```
 
 Longitudes in `top` run past 180 (Hawaii is at `r top$lon[top$region == "USA_HAW"]`).
-`st_transform()` accepts them as they are, and so does PROJ in general: a
+`transform_xy()` accepts them as they are, and so does PROJ in general: a
 longitude of 200 is the same meridian as -160.
 
 The graticule lines are drawn every 20 degrees, from 120 E to 80 W and from
 60 S to 40 N. No line breaks at 180. The vertical line through Fiji and Tuvalu
 is gone too. In the source file, Marine Regions splits those EEZs at 180, and
-`aggregate()` on the projected polygons joins them again.
+a union of the projected pieces joins them again.
 
 ## How far one projection stretches
 
