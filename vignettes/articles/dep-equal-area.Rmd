@@ -1,0 +1,318 @@
+---
+title: "An equal-area DEP grid"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9,
+                      fig.height = 6, dpi = 96, out.width = "100%")
+```
+
+Digital Earth Pacific (DEP) stores its products on 96 km tiles in EPSG:3832,
+a Mercator projection centred on 150 E. Mercator keeps shapes but not areas,
+so a DEP tile is 96 km x 96 km on the map and smaller than that on the
+ground, by an amount that grows away from the equator. The DEP tools say so
+themselves: the comment beside `PACIFIC_EPSG = "EPSG:3832"` in
+`dep_tools/grids.py` reads "it's not ideal, as its not an equal area
+projection".
+
+This article measures how far the current tiles are from 96 km x 96 km, then
+builds the same tiling in an equal-area projection and shows that the DEP
+tools' own `grid()` function accepts it. It also covers the question that
+usually comes next: what about the EPSG code?
+
+```{r packages, message = FALSE}
+library(pacgrid)
+library(gdalraster)
+library(wk)
+```
+
+```{r helpers}
+## ellipsoidal area of polygons in longitude and latitude, in km2
+geod_area <- function(x) {
+  as.numeric(lwgeom::st_geod_area(sf::st_as_sfc(wkb(x, crs = "OGC:CRS84")))) / 1e6
+}
+## longitude and latitude that run past 180, so no polygon is split there
+lonlat <- "+proj=longlat +datum=WGS84 +lon_wrap=180 +no_defs"
+## 96 km tiles as polygons, with 2 km edge segments so they keep their
+## shape on the ground
+tile_polygons <- function(column, row, origin, size = 96000) {
+  x0 <- origin[1] + column * size
+  y0 <- origin[2] + row * size
+  g_segmentize(unclass(as_wkb(rct(x0, y0, x0 + size, y0 + size))), 2000)
+}
+```
+
+## How big is a DEP tile?
+
+The published tile index lists every tile DEP makes products for, by column
+and row. pacgrid's `dep_3832` grid has the same origin and tile size, so
+the tiles can be rebuilt exactly:
+
+```{r dep-index}
+lyr <- new(GDALVector, "/vsicurl/https://dep-public-data.s3.us-west-2.amazonaws.com/ancillary/grids/dep_grid.gpkg")
+lyr$returnGeomAs <- "NONE"
+idx <- lyr$fetch(-1)
+lyr$close()
+idx <- data.frame(column = as.integer(idx$x), row = as.integer(idx$y))
+nrow(idx)
+
+dep <- jsonlite::fromJSON(pac_file("extdata", "pacgrid-grids.json"))$grids
+dep <- dep[dep$name == "dep_3832", ]
+origin_3832 <- unlist(dep$tile_origin)
+origin_3832
+```
+
+Each tile claims 96 km x 96 km, which is 9,216 km2. Measured on the WGS 84
+ellipsoid:
+
+```{r dep-area, message = FALSE}
+t3832 <- tile_polygons(idx$column, idx$row, origin_3832)
+idx$km2 <- geod_area(g_transform(t3832, "EPSG:3832", lonlat))
+idx$lat <- g_centroid(g_transform(t3832, "EPSG:3832", lonlat))[, 2]
+summary(idx$km2)
+```
+
+The worst tile is in the far south east:
+
+```{r dep-worst}
+w <- idx[which.min(idx$km2), ]
+w
+## nominal area over true area
+round(96^2 / w$km2, 3)
+## the side of a nominal 30 m pixel there, on the ground
+round(30 * sqrt(w$km2 / 96^2), 1)
+```
+
+That is tile (107, 8) at Pitcairn. Its nominal area is 27% larger than its
+true area, and a "30 m" pixel there is 26.6 m on a side on the ground. The
+ratio is the Mercator area scale at the tile's latitude, which pacgrid has
+as `pac_mercator_area_scale()`:
+
+```{r dep-scale}
+round(range(96^2 / idx$km2 - pac_mercator_area_scale(idx$lat)), 4)
+```
+
+## The same tiles, equal area
+
+An equal-area tiling needs only a different CRS. pacgrid's `LAEA_BASIN` is a
+Lambert azimuthal equal-area projection centred on 180 and 5 S:
+
+```{r laea}
+basin <- pac_crs("LAEA_BASIN")
+pac_crs("LAEA_BASIN", "proj")
+```
+
+The tile origin is a whole number of tiles from the projection's centre, so
+(180, 5 S) is a tile corner and every tile index in the region is positive:
+
+```{r laea-origin}
+origin_laea <- c(-60, -36) * 96000
+origin_laea
+```
+
+The tiles to keep are those that touch DEP land. DEP selects them from GADM
+country outlines; here Natural Earth's 10 m map units stand in for GADM. The
+same land picks tiles on both grids, so the two sets cover the same places:
+
+```{r land}
+dep_codes <- c("ASM", "COK", "FJI", "PYF", "GUM", "KIR", "MHL", "FSM", "NRU", "NCL", "NIU",
+               "MNP", "PLW", "PNG", "PCN", "SLB", "WSM", "TKL", "TON", "TUV", "VUT", "WLF")
+ne <- function(layer) {
+  sprintf("/vsicurl/https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_%s.geojson", layer)
+}
+lyr <- new(GDALVector, ne("admin_0_map_units"))
+codes <- paste0("'", dep_codes, "'", collapse = ", ")
+lyr$setAttributeFilter(sprintf("ISO_A3 IN (%s) OR ADM0_A3 IN (%s)", codes, codes))
+units <- lyr$fetch(-1)
+lyr$close()
+land <- unclass(as_wkb(wk_flatten(wkb(units$geom))))   # one polygon per island
+length(land)
+
+## the tiles of a grid that touch any of the polygons
+tiles_on <- function(geom, crs, origin, size = 96000) {
+  g <- g_transform(geom, "OGC:CRS84", crs)
+  e <- as.data.frame(unclass(wk_envelope(wkb(g))))
+  hit <- lapply(seq_along(g), function(i) {
+    cr <- expand.grid(column = floor((e$xmin[i] - origin[1]) / size):floor((e$xmax[i] - origin[1]) / size),
+                      row = floor((e$ymin[i] - origin[2]) / size):floor((e$ymax[i] - origin[2]) / size))
+    t <- tile_polygons(cr$column, cr$row, origin, size)
+    cr[g_intersects(t, rep(g[i], length(t))), ]
+  })
+  unique(do.call(rbind, hit))
+}
+on_3832 <- tiles_on(land, "EPSG:3832", origin_3832)
+on_laea <- tiles_on(land, basin, origin_laea)
+c(epsg3832 = nrow(on_3832), laea = nrow(on_laea))
+## how many of the EPSG:3832 tiles DEP publishes
+nrow(merge(on_3832, idx))
+```
+
+Natural Earth leaves out many small atolls that GADM has, so it selects
+fewer tiles than DEP publishes. The comparison between the two grids is
+fair because both use the same land.
+
+```{r laea-area}
+tl <- tile_polygons(on_laea$column, on_laea$row, origin_laea)
+on_laea$km2 <- geod_area(g_transform(tl, basin, lonlat))
+summary(on_laea$km2)
+t3 <- tile_polygons(on_3832$column, on_3832$row, origin_3832)
+on_3832$km2 <- geod_area(g_transform(t3, "EPSG:3832", lonlat))
+```
+
+Every equal-area tile is 9,216 km2 on the ellipsoid, at every latitude. Both
+grids, drawn in the basin projection and coloured by how much each tile's
+nominal area overstates its true area:
+
+```{r map, fig.height = 10}
+filter <- "MULTIPOLYGON (((110 -50, 180 -50, 180 40, 110 40, 110 -50)),
+                         ((-180 -50, -100 -50, -100 40, -180 40, -180 -50)))"
+lyr <- new(GDALVector, ne("land"))
+lyr$setSpatialFilter(filter)
+bg <- g_transform(lyr$fetch(-1)$geom, "OGC:CRS84", basin)
+lyr$close()
+
+over <- function(km2) pmax(0, 100 * (96^2 / km2 - 1))   # below 0 is rounding error
+brk <- seq(0, 30, by = 3)
+pal <- colorRampPalette(c("#b6d5f8", "#338ced", "#0e3d7e"))(length(brk) - 1)
+t3_b <- g_transform(t3, "EPSG:3832", basin)
+lim <- unclass(wk_bbox(wkb(c(t3_b, tl))))
+
+op <- par(mfrow = c(2, 1), mar = c(0, 0, 2, 0), bty = "n", xaxt = "n", yaxt = "n")
+for (p in list(list(t3_b, on_3832$km2, "EPSG:3832"), list(tl, on_laea$km2, "PACGRID:LAEA_BASIN"))) {
+  plot(rct(lim$xmin, lim$ymin, lim$xmax, lim$ymax), border = NA)
+  plot(wkb(bg), col = "grey88", border = NA, add = TRUE)
+  plot(wkb(p[[1]]), col = pal[cut(over(p[[2]]), brk, include.lowest = TRUE)],
+       border = "white", lwd = 0.3, add = TRUE)
+  title(sprintf("%s: %d tiles, nominal area %.1f%% to %.1f%% above true", p[[3]],
+                length(p[[2]]), min(over(p[[2]])), max(over(p[[2]]))),
+        adj = 0, font.main = 1, cex.main = 0.95)
+}
+legend("bottomleft", sprintf("%d to %d%%", head(brk, -1), brk[-1]), fill = pal,
+       border = NA, bty = "n", cex = 0.75, ncol = 2, title = "nominal above true area")
+par(op)
+```
+
+```{r by-latitude, fig.height = 4.2}
+par(mar = c(4, 4.5, 1, 1), las = 1)
+plot(idx$lat, idx$km2, pch = 19, cex = 0.6, col = "#2370cd", ylim = c(7200, 9300),
+     xlab = "tile centre latitude", ylab = "true tile area (km2)")
+points(on_laea$lat <- g_centroid(g_transform(tl, basin, lonlat))[, 2], on_laea$km2,
+       pch = 19, cex = 0.6, col = "#e76624")
+abline(h = 96^2, col = "grey60")
+legend("bottom", c("EPSG:3832, all published DEP tiles", "LAEA_BASIN"),
+       col = c("#2370cd", "#e76624"), pch = 19, bty = "n")
+```
+
+## In the DEP tools
+
+The DEP tools build their tiles with `dep_tools.grids.grid()`, which takes
+the CRS as an argument and builds an odc-geo `GridSpec` from it. Any CRS
+that pyproj reads will do. These calls were run against `dep-tools` main in
+December 2026 with odc-geo 0.5 and pyproj 3.8 (PROJ 9.8); this article
+shows them without running them, because the site is built in R.
+
+The definition itself, as WKT or a PROJ string, needs nothing else:
+
+```python
+from pyproj import CRS
+from dep_tools.grids import grid
+
+laea = CRS.from_proj4("+proj=laea +lat_0=-5 +lon_0=180 +datum=WGS84 +units=m +no_defs").to_wkt()
+gs = grid(crs=laea)                                   # a GridSpec of 96 km tiles, 3200 x 3200 at 30 m
+tiles = grid(crs=laea, intersect_with=countries)      # the path get_tiles() uses
+```
+
+Both work unchanged, and every tile they return is 9,216.0 km2 on the
+ellipsoid. Two details:
+
+* The tile origin is fixed at (-3,000,000, -4,000,000), a position in
+  EPSG:3832. In another CRS it still tiles correctly, but some column
+  numbers are negative (-24 to 87 for the land above). An `origin`
+  argument passed through to `_gridspec()` fixes that; the origin used here
+  is `XY(-60 * 96000, -36 * 96000)`.
+* With `return_type="GeoSeries"` or `"GeoDataFrame"`, the tiles are built
+  in the CRS given but labelled EPSG:3832 before being transformed to that
+  CRS, so for any CRS other than EPSG:3832 they land in the wrong place.
+  Labelling them with the CRS they were built in (`crs=crs` in place of
+  `crs=PACIFIC_EPSG` in `_geoseries()`) fixes it.
+
+## What about the code?
+
+A CRS code such as EPSG:3832 is a name for a definition in a database. GDAL,
+PROJ and pyproj look the name up and work from the definition. Formats that
+carry a CRS carry the definition too: GeoTIFF keys, PROJJSON in GeoParquet
+and Zarr, and `proj:projjson` (or `proj:wkt2`) in STAC, where `proj:code`
+may be null. So an unregistered CRS loses nothing in the files.
+
+Where a workflow does want a code, there are two ways to have one.
+
+**A PACGRID code.** pacgrid's projections are rows for a PROJ auxiliary
+database, under the `PACGRID` authority. With the database on
+`PROJ_AUX_DB`, `PACGRID:LAEA_BASIN` is a code like any other, in GDAL, R and
+Python. In R:
+
+```{r pacgrid-code, eval = FALSE}
+pac_use_proj_db()   # before the first CRS operation of the session
+```
+
+In Python, with the standard-library script that ships with pacgrid:
+
+```python
+## once:  python pacgrid_proj_db.py pacgrid.db  (in pacgrid's inst/python)
+import os
+os.environ["PROJ_AUX_DB"] = "pacgrid.db"   # before pyproj is first used
+
+from dep_tools.grids import grid
+gs = grid(crs="PACGRID:LAEA_BASIN")
+gs.crs                                       # CRS('PACGRID:LAEA_BASIN')
+```
+
+**A registered code.** EPSG has an equal-area CRS centred on the Pacific
+side: EPSG:8859, "WGS 84 / Equal Earth Asia-Pacific", Equal Earth centred on
+150 E. `grid(crs="EPSG:8859")` works unchanged, its tile areas are exact,
+and DEP's fixed origin happens to give positive tile indices in it. The
+cost is shape, which is the next section.
+
+## Choosing the centre
+
+Every equal-area projection distorts shape somewhere, and the choice is
+where. `pac_distortion()` gives the largest angular distortion at each DEP
+tile centre for the candidates:
+
+```{r distortion}
+ll <- g_centroid(g_transform(t3832, "EPSG:3832", lonlat))
+cand <- c(epsg3832 = "EPSG:3832",
+          laea_basin = "LAEA_BASIN",
+          laea_dep = "+proj=laea +lat_0=-14 +lon_0=-179 +datum=WGS84 +units=m +no_defs",
+          epsg8859 = "EPSG:8859")
+d <- lapply(cand, function(crs) pac_distortion(ll[, 1], ll[, 2], crs))
+data.frame(area_max = sapply(d, function(x) round(max(x$area), 3)),
+           angle_median = sapply(d, function(x) round(median(x$angle), 1)),
+           angle_max = sapply(d, function(x) round(max(x$angle), 1)),
+           scale_max_pct = sapply(d, function(x) round(100 * (max(x$scale_max, 1 / x$scale_min) - 1), 1)))
+```
+
+`laea_dep` is a Lambert azimuthal equal-area projection whose centre, 179 W
+and 14 S, was found by searching on a 0.5 degree lattice for the smallest
+worst-case angular distortion over the DEP tile centres. The worst tile for
+every centre is at Pitcairn, so the best centre sits south and east of the
+basin's. It improves on `LAEA_BASIN` by about two degrees at the worst tile
+and is slightly worse at the median, so the basin projection, which already
+has a PACGRID code, is a sound choice. Equal Earth shears every tile by
+about 16 degrees because its centre, 150 E, is far west of most DEP land.
+
+## Summary
+
+* A DEP tile is 9,216 km2 on the map and between 7,243 and 9,216 km2 on the
+  ground. Areas summed from DEP pixels are too large by
+  `pac_mercator_area_scale(lat)`, up to 27%.
+* The same 96 km tiling in `PACGRID:LAEA_BASIN` has tiles of 9,216 km2
+  everywhere, and the DEP tools' `grid()` builds it from the definition or,
+  with the PACGRID database, from the code.
+* EPSG:8859 is a registered equal-area alternative, with more shape
+  distortion.
+
+## Data
+
+Digital Earth Pacific tile grid, CC BY 4.0, <https://digitalearthpacific.org>.
+Natural Earth 10 m map units and 50 m land.
