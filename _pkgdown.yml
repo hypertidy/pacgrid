@@ -46,3 +46,4 @@ articles:
     navbar: Measuring
     contents:
       - articles/areas
+      - articles/dep-equal-area
